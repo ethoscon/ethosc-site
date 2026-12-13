@@ -56,6 +56,7 @@ img{max-width:100%;display:block}
     <a class="brand" href="#inicio"><img src="logo.png" alt="Escudo da ETHOS">ETHOS Consultoria</a>
     <nav class="nav" aria-label="Seções">
       <a href="#metodo">Como funciona</a>
+      <a href="#resultados" id="nav-resultados" hidden>Resultados</a>
       <a href="#planos">Planos</a>
       <a href="#orientacoes">Orientações</a>
       <a href="#duvidas">Dúvidas</a>
@@ -180,6 +181,35 @@ img{max-width:100%;display:block}
       <div class="phase"><span class="when">Fase 3 · até 7 dias após a avaliação</span><h3>1º protocolo</h3><p>Treino montado a partir da avaliação, em ciclos de 12 semanas, com ajustes de volume e carga nas semanas 4 e 8.</p></div>
       <div class="phase"><span class="when">Fase 4 · todo mês</span><h3>Acompanhamento</h3><p>Treino no app MFIT, check-ins pelo plano, resposta em até 48 horas úteis e reavaliação completa a cada 12 semanas.</p></div>
     </div>
+  </div>
+</section>
+
+<style>
+.results{background:linear-gradient(180deg,#0d1424,var(--bg))}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.case{background:var(--surf);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
+.ba figure{margin:0;position:relative;aspect-ratio:3/4;background:#14181f}
+.ba img{width:100%;height:100%;object-fit:cover}
+.ba figcaption{position:absolute;left:8px;top:8px;background:rgba(11,15,25,.85);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.case .body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px}
+.case .who{color:var(--ink);font-weight:700}
+.case .meta{font-size:13px;color:var(--muted)}
+.quote{margin:0;font-size:15px;color:var(--soft);border-left:3px solid var(--blue);padding-left:12px}
+.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.qcard{background:rgba(255,255,255,.04);border:1px solid #1e3a6b;border-radius:16px;padding:20px}
+.qcard .who{color:var(--blue2);font-weight:700;margin-top:10px;font-size:14px}
+.note{font-size:13px;color:var(--muted);margin-top:18px}
+@media(max-width:960px){.cases,.quotes{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.cases,.quotes{grid-template-columns:1fr}}
+</style>
+<section class="band results" id="resultados" hidden>
+  <div class="wrap">
+    <h2>Resultados de quem treina com a ETHOS</h2>
+    <p class="lead" style="margin-top:14px">Alunos reais, com avaliação no início e reavaliação nas mesmas condições.</p>
+    <div class="cases" id="cases"></div>
+    <div class="quotes" id="quotes"></div>
+    <p class="note">Resultados individuais variam conforme a rotina, a alimentação, o sono e a frequência de cada aluno. Imagens e depoimentos publicados com autorização por escrito.</p>
   </div>
 </section>
 
@@ -370,6 +400,26 @@ details p{margin:10px 0 0}
   const show=(t)=>{tabs.forEach(b=>{const on=b===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute("aria-controls")).hidden=!on;});};
   tabs.forEach((b,i)=>{b.addEventListener("click",()=>show(b));b.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];n.focus();show(n);}});});
   show(tabs[0]);
+}
+</script>
+
+<script>
+/* Resultados: preencha as listas abaixo. Com as duas vazias, a seção fica escondida.
+   Fotos na pasta /resultados/ (ex.: resultados/caso1-antes.jpg). */
+const CASOS=[
+  /* {nome:"Ana", plano:"Online Premium", periodo:"12 semanas", antes:"resultados/caso1-antes.jpg", depois:"resultados/caso1-depois.jpg", alt:"", depoimento:"..."} */
+];
+const DEPOIMENTOS=[
+  /* {nome:"João", plano:"Presencial Completo", texto:"..."} */
+];
+{
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  if(CASOS.length||DEPOIMENTOS.length){
+    document.getElementById("resultados").hidden=false;
+    document.getElementById("nav-resultados").hidden=false;
+    document.getElementById("cases").innerHTML=CASOS.map(c=>'<article class="case"><div class="ba"><figure><img src="'+esc(c.antes)+'" alt="Antes'+(c.nome?' – '+esc(c.nome):'')+'" loading="lazy"><figcaption>Antes</figcaption></figure><figure><img src="'+esc(c.depois)+'" alt="Depois'+(c.nome?' – '+esc(c.nome):'')+'" loading="lazy"><figcaption>Depois · '+esc(c.periodo||"")+'</figcaption></figure></div><div class="body">'+(c.nome?'<span class="who">'+esc(c.nome)+'</span>':'')+'<span class="meta">'+esc(c.plano||"")+'</span>'+(c.depoimento?'<p class="quote">“'+esc(c.depoimento)+'”</p>':'')+'</div></article>').join("");
+    document.getElementById("quotes").innerHTML=DEPOIMENTOS.map(d=>'<div class="qcard"><p class="quote">“'+esc(d.texto)+'”</p><div class="who">'+esc(d.nome||"Aluno ETHOS")+(d.plano?' · '+esc(d.plano):'')+'</div></div>').join("");
+  }
 }
 </script>
 </body>
