@@ -55,6 +55,7 @@ img{max-width:100%;display:block}
   <div class="wrap">
     <a class="brand" href="#inicio"><img src="logo.png" alt="Escudo da ETHOS">ETHOS Consultoria</a>
     <nav class="nav" aria-label="Seções">
+      <a href="#valores">Valores</a>
       <a href="#metodo">Como funciona</a>
       <a href="#resultados" id="nav-resultados" hidden>Resultados</a>
       <a href="#planos">Planos</a>
@@ -159,6 +160,46 @@ img{max-width:100%;display:block}
     </div>
   </div>
 </section>
+
+<style>
+.values{background:radial-gradient(90% 70% at 0% 0%,#13306a 0%,var(--navy) 45%,var(--bg) 100%)}
+.values .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,80px);align-items:start}
+.values .intro{position:sticky;top:96px}
+.values .kicker{font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--blue2);margin-bottom:12px;display:block}
+.values .intro p.lead{margin-top:16px}
+.values .intro .btn{margin-top:14px}
+.acro{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.acro li{display:grid;grid-template-columns:clamp(64px,9vw,104px) minmax(0,1fr);align-items:center;gap:clamp(14px,2.4vw,28px);padding:14px 0;border-bottom:1px solid rgba(96,165,250,.16)}
+.acro li:last-child{border-bottom:0}
+.acro .L{font-family:"Archivo Black","Arial Black",sans-serif;font-size:clamp(60px,8.5vw,100px);line-height:1.12;padding-top:.06em;text-align:center;background:linear-gradient(160deg,#fff 0%,var(--silver) 45%,var(--blue) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.acro h3{font-size:clamp(22px,2.6vw,28px)}
+.acro h3 small{font-family:"Open Sans",sans-serif;font-size:15px;font-weight:600;color:var(--blue2);letter-spacing:0;margin-left:8px}
+.acro p{margin:6px 0 0;font-size:15.5px;color:var(--soft)}
+.js .acro li{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.js .acro li.in{opacity:1;transform:none}
+@media(max-width:860px){.values .wrap{grid-template-columns:1fr}.values .intro{position:static}}
+</style>
+<section class="band values" id="valores">
+  <div class="wrap">
+    <div class="intro">
+      <span class="kicker">O nome não é por acaso</span>
+      <h2>Cinco letras.<br>Cinco compromissos com você.</h2>
+      <p class="lead">Em grego, <i>ethos</i> é o caráter, o jeito de ser e de agir. Na ETHOS, cada letra é um valor que guia cada prescrição, cada treino e cada meta alcançada.</p>
+      <p>Você não recebe apenas um treino. Entra num método.</p>
+      <a class="btn main" href="https://tally.so/r/RW5PWv">Quero começar</a>
+    </div>
+    <ol class="acro" aria-label="Os valores da ETHOS">
+      <li><span class="L" aria-hidden="true">É</span><div><h3>Ética <small>na conduta</small></h3><p>Contrato claro, seus dados protegidos e a verdade sobre o que é possível, sem promessa milagrosa.</p></div></li>
+      <li><span class="L" aria-hidden="true">T</span><div><h3>Técnica <small>baseada em ciência</small></h3><p>Cada exercício, série e carga tem um motivo, definido pela sua avaliação e pelas evidências.</p></div></li>
+      <li><span class="L" aria-hidden="true">H</span><div><h3>Hábito <small>como fundação</small></h3><p>Resultado que dura vem de uma rotina que você consegue manter, não de 30 dias de sacrifício.</p></div></li>
+      <li><span class="L" aria-hidden="true">O</span><div><h3>Otimização <small>do seu tempo e esforço</small></h3><p>Treino do tamanho da sua agenda, sem séries que não levam a lugar nenhum.</p></div></li>
+      <li><span class="L" aria-hidden="true">S</span><div><h3>Saúde <small>como o maior patrimônio</small></h3><p>Estética e desempenho vêm junto, nunca no lugar dela.</p></div></li>
+    </ol>
+  </div>
+</section>
+<script>
+(function(){var d=document.documentElement;if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js');var io=new IntersectionObserver(function(es){es.forEach(function(e,i){if(e.isIntersecting){var el=e.target;setTimeout(function(){el.classList.add('in')},i*90);io.unobserve(el)}})},{threshold:.25});document.querySelectorAll('.acro li').forEach(function(li){io.observe(li)})})();
+</script>
 
 <style>
 .method{background:var(--bg)}
