@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETHOS Consultoria</title>
+<meta name="description" content="Consultoria de treinamento físico presencial em Tocantinópolis (TO) e online para todo o Brasil. Treino com método, da avaliação ao resultado.">
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, sério e confiante: uma marca de treino baseado em avaliação
+   IDEA o escudo da ETHOS: placas de aço empilhadas, borda prata de um lado e azul do outro
+   PICTURE foto do Klisma recortada no formato do escudo, com a borda prata e azul
+   COLOUR fundo #0b0f19, painéis #1f2937 e marinho #011037, azul #3b82f6 e botão #056cd3, prata #eeeeef
+   TYPE Archivo Black nos títulos + Open Sans no texto
+   LAYOUT laptop: título e botões à esquerda, escudo à direita; celular: título, escudo, botões */
+:root{color-scheme:dark;--bg:#0b0f19;--surf:#1f2937;--navy:#011037;--steel:#203b5c;--ink:#fff;--soft:#e2e8f0;--body:#cbd5e1;--muted:#94a3b8;--blue:#3b82f6;--blue2:#60a5fa;--btn:#056cd3;--silver:#eeeeef;--line:#2a3547}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.6 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;color:var(--ink);line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4.2vw,42px)}
+h3{font-size:20px;line-height:1.2}
+p{margin:0 0 12px}
+a{color:var(--blue2)}
+img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.lead{font-size:17px;color:var(--soft);max-width:62ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;border:2px solid transparent;white-space:nowrap}
+.btn.main{background:var(--btn);color:#fff}
+.btn.main:hover{background:#0a7cf0}
+.btn.ghost{border-color:var(--silver);color:var(--silver)}
+.btn.ghost:hover{background:rgba(238,238,239,.08)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--blue2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(11,15,25,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:"Archivo Black",sans-serif;font-size:17px;margin-right:auto}
+.brand img{width:34px;height:auto}
+.nav{display:flex;gap:18px;flex-wrap:wrap}
+.nav a{color:var(--soft);text-decoration:none;font-size:15px;font-weight:600}
+.nav a:hover{color:var(--blue2)}
+.top .btn{min-height:40px;padding:0 18px;font-size:15px}
+@media(max-width:760px){.nav{display:none}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio"><img src="logo.png" alt="Escudo da ETHOS">ETHOS Consultoria</a>
+    <nav class="nav" aria-label="Seções">
+      <a href="#metodo">Como funciona</a>
+      <a href="#planos">Planos</a>
+      <a href="#orientacoes">Orientações</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="btn main" href="https://tally.so/r/RW5PWv">Começar</a>
+  </div>
+</header>
+
+<style>
+.hero{background:radial-gradient(120% 90% at 85% 10%,#13306a 0%,var(--navy) 38%,var(--bg) 78%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(36px,6vw,60px);margin-bottom:18px}
+.hero .lead{margin-bottom:24px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding:0;list-style:none;color:var(--soft);font-size:15px}
+.facts li{display:flex;align-items:center;gap:8px}
+.facts li::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--blue);transform:rotate(45deg)}
+.shield{position:relative;max-width:420px;width:100%;margin:0 auto;aspect-ratio:5/6}
+.shield .edge{position:absolute;inset:0;clip-path:polygon(50% 0,100% 12%,100% 58%,50% 100%,0 58%,0 12%);background:linear-gradient(90deg,var(--silver) 0 50%,var(--blue) 50% 100%)}
+.shield .photo{position:absolute;inset:14px;clip-path:polygon(50% 0,100% 12%,100% 58%,50% 100%,0 58%,0 12%);background:#14181f}
+.shield .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.shield .tag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.shield .tag b{display:block;color:var(--ink);font-size:15px}
+.shield .tag span{font-size:13px;color:var(--muted)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.shield{max-width:300px;order:2}.hero .txt{display:contents}.hero h1{order:1}.hero .lead{order:1}.ctas{order:3}.facts{order:4}}
+</style>
+<section class="band hero" id="inicio">
+  <div class="wrap">
+    <div class="txt">
+      <h1>Treino com método, da avaliação ao resultado.</h1>
+      <p class="lead">Consultoria de treinamento físico para saúde, estética, performance e retorno seguro ao treino. Você é avaliado, recebe um protocolo feito para você, na academia, em casa ou ao ar livre, e é acompanhado de perto. Presencial em Tocantinópolis (TO) e online para todo o Brasil.</p>
+      <div class="ctas">
+        <a class="btn main" href="https://tally.so/r/RW5PWv">Quero começar</a>
+        <a class="btn ghost" href="https://wa.me/556399513263?text=Ol%C3%A1%2C%20Klisma!%20Vim%20pelo%20site%20da%20ETHOS%20e%20quero%20saber%20mais.">Falar no WhatsApp</a>
+      </div>
+      <ul class="facts">
+        <li>Avaliação física antes do treino</li>
+        <li>Treino de introdução já após o cadastro</li>
+        <li>1º protocolo em até 7 dias após a avaliação</li>
+        <li>Treino e acompanhamento no app MFIT</li>
+      </ul>
+    </div>
+    <div class="shield" aria-hidden="false">
+      <div class="edge"></div>
+      <div class="photo"><img src="klisma.jpg" alt="Klisma Sousa, personal da ETHOS"></div>
+      <div class="tag"><b>Klisma Sousa · Personal ETHOS</b><span>CREF 002857-G/TO</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.start{background:var(--bg)}
+.start .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center}
+.video{aspect-ratio:9/16;max-height:520px;width:100%;max-width:300px;justify-self:center;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,var(--steel),var(--navy));display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft)}
+.video .play{width:72px;height:72px;border-radius:50%;background:var(--btn);display:grid;place-items:center;margin:0 auto 14px}
+.video .play::before{content:"";border-left:22px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:6px}
+.video small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
+.steps{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.steps .n{width:44px;height:44px;border-radius:12px;background:var(--surf);border:1px solid var(--blue);color:var(--ink);font-family:"Archivo Black",sans-serif;display:grid;place-items:center}
+.steps b{color:var(--ink);display:block}
+@media(max-width:760px){.start .wrap{grid-template-columns:1fr}.video{max-width:260px}}
+</style>
+<section class="band start" id="comecar">
+  <div class="wrap">
+    <div>
+      <h2>Comece em 3 passos</h2>
+      <ol class="steps">
+        <li><span class="n">1</span><div><b>Faça o cadastro</b>Preencha o formulário: seus dados, a anamnese de saúde, o plano escolhido e o contrato. Leva uns 15 minutos.</div></li>
+        <li><span class="n">2</span><div><b>Pague e marque a avaliação</b>Pix ou no dia da avaliação (aceita cartão de crédito). Você escolhe o horário no próprio formulário.</div></li>
+        <li><span class="n">3</span><div><b>Treine desde já e faça a avaliação</b>Logo após o cadastro você recebe no app um treino de introdução de 2 semanas, de bônus. Depois da avaliação, seu protocolo completo chega em até 7 dias.</div></li>
+      </ol>
+      <p style="margin-top:22px"><a class="btn main" href="https://tally.so/r/RW5PWv">Ir para o cadastro</a></p>
+    </div>
+    <div class="video" role="img" aria-label="Espaço do vídeo de boas-vindas">
+      <div><span class="play"></span><b style="color:#fff">Vídeo de boas-vindas</b><small>Em 1 minuto, como navegar pelo site, preencher o cadastro e por que começar pela avaliação. Em gravação.</small></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.about{background:var(--navy)}
+.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px)}
+.pill{display:grid;gap:14px}
+.pill div{background:rgba(255,255,255,.04);border:1px solid #1e3a6b;border-radius:14px;padding:18px 20px}
+.pill b{color:var(--blue2);display:block;margin-bottom:4px}
+@media(max-width:760px){.about .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band about" id="sobre">
+  <div class="wrap">
+    <div>
+      <h2>Quem somos</h2>
+      <p class="lead" style="margin-top:16px">A ETHOS é uma consultoria de treinamento físico conduzida por Klisma Sousa, profissional de Educação Física (CREF 002857-G/TO). Aqui o treino não nasce de achismo: nasce da avaliação, segue o que a ciência mostra e é ajustado a partir do seu retorno. Sempre que a avaliação ou o acompanhamento indicarem, você é orientado a procurar o médico ou outro profissional de saúde especializado no seu caso.</p>
+      <p>Atendemos quem quer começar a treinar, voltar depois de uma pausa ou de uma lesão já liberada pelo médico, ganhar saúde, mudar a composição corporal ou melhorar o desempenho, de crianças a idosos. Musculação, treino em casa com o peso do corpo (calistenia) ou ao ar livre: o formato acompanha a sua rotina.</p>
+    </div>
+    <div class="pill">
+      <div><b>Missão</b>Orientar o exercício físico de cada aluno a partir da avaliação e das evidências científicas, onde quer que ele treine, para melhorar a saúde, a estética e o desempenho, com acompanhamento de perto.</div>
+      <div><b>Como trabalhamos</b>Avaliamos antes de prescrever, medimos para comparar e ajustamos a cada ciclo. Cada aluno tem um protocolo próprio, nunca uma ficha pronta.</div>
+      <div><b>Aonde vamos</b>Ser a referência em treino com método na região e reunir, sob a ETHOS, profissionais da saúde que trabalham do mesmo jeito.</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.method{background:var(--bg)}
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px;counter-reset:f}
+.phase{background:var(--surf);border-radius:16px;padding:22px 20px;border-top:4px solid var(--blue)}
+.phase:nth-child(2){border-top-color:#4f8ff7}.phase:nth-child(3){border-top-color:#7aa9f9}.phase:nth-child(4){border-top-color:var(--silver)}
+.phase .when{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px;display:block}
+.phase h3{margin-bottom:10px}
+.phase p{font-size:15px;margin:0}
+@media(max-width:960px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.phases{grid-template-columns:1fr}}
+</style>
+<section class="band method" id="metodo">
+  <div class="wrap">
+    <h2>Como funciona o método ETHOS</h2>
+    <p class="lead" style="margin-top:14px">Quatro fases, sempre nesta ordem. Você já treina desde o cadastro com o treino de introdução, e o protocolo completo chega em até 7 dias depois da avaliação.</p>
+    <div class="phases">
+      <div class="phase"><span class="when">Fase 1 · cadastro</span><h3>Cadastro</h3><p>Formulário com seus dados, anamnese, questionário de saúde (PAR-Q+), escolha do plano e contrato. Eu leio tudo e você recebe no app um treino de introdução de 2 semanas, conservador e seguro, enquanto a avaliação não chega.</p></div>
+      <div class="phase"><span class="when">Fase 2 · no dia agendado</span><h3>Avaliação</h3><p>Presencial: bioimpedância, medidas, pressão, postura e força. Mora em outra cidade? A avaliação é combinada direto comigo, com fotos, vídeos e os dados que você envia.</p></div>
+      <div class="phase"><span class="when">Fase 3 · até 7 dias após a avaliação</span><h3>1º protocolo</h3><p>Treino montado a partir da avaliação, em ciclos de 12 semanas, com ajustes de volume e carga nas semanas 4 e 8.</p></div>
+      <div class="phase"><span class="when">Fase 4 · todo mês</span><h3>Acompanhamento</h3><p>Treino no app MFIT, check-ins pelo plano, resposta em até 48 horas úteis e reavaliação completa a cada 12 semanas.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.plans{background:linear-gradient(180deg,var(--bg),#0d1424)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.plan{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:24px 20px;display:flex;flex-direction:column}
+.plan.hi{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.plan .where{font-size:13px;color:var(--muted);font-weight:600}
+.plan h3{margin:6px 0 10px}
+.price{color:var(--blue2);font:700 30px/1 "Open Sans",sans-serif;white-space:nowrap;margin-bottom:14px}
+.price small{font-size:15px;color:var(--muted);font-weight:600}
+.plan ul{margin:0 0 18px;padding-left:18px;font-size:15px}
+.plan li{margin-bottom:6px}
+.plan .btn{margin-top:auto;min-height:44px}
+.deals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.deal{border:1px dashed #36507a;border-radius:14px;padding:16px 18px;font-size:15px}
+.deal b{color:var(--ink);display:block;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{background:var(--steel);color:var(--soft);border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap}
+@media(max-width:1000px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.deals{grid-template-columns:1fr}}
+@media(max-width:560px){.grid4{grid-template-columns:1fr}}
+</style>
+<section class="band plans" id="planos">
+  <div class="wrap">
+    <h2>Planos</h2>
+    <p class="lead" style="margin-top:14px">Valores mensais por pessoa. No cadastro, o formulário calcula o total com os seus descontos e mostra quanto você economiza.</p>
+    <div class="grid4">
+      <div class="plan"><span class="where">Online</span><h3>Online Start</h3><div class="price">R$ 169 <small>/mês</small></div>
+        <ul><li>Treino no app MFIT</li><li>Check-in a cada 2 semanas</li><li>Resposta em até 48 horas úteis</li></ul>
+        <a class="btn ghost" href="https://tally.so/r/RW5PWv">Escolher</a></div>
+      <div class="plan hi"><span class="where">Online</span><h3>Online Premium</h3><div class="price">R$ 289 <small>/mês</small></div>
+        <ul><li>Tudo do Start</li><li>Check-in toda semana</li><li>Reunião online de 30 min a cada 2 semanas, previamente agendada</li></ul>
+        <a class="btn main" href="https://tally.so/r/RW5PWv">Escolher</a></div>
+      <div class="plan"><span class="where">Tocantinópolis</span><h3>Semipresencial</h3><div class="price">R$ 450 <small>/mês</small></div>
+        <ul><li>3 sessões presenciais por semana</li><li>Treino no app nos outros dias</li><li>Avaliação completa inclusa</li></ul>
+        <a class="btn ghost" href="https://tally.so/r/RW5PWv">Escolher</a></div>
+      <div class="plan"><span class="where">Tocantinópolis</span><h3>Presencial Completo</h3><div class="price">R$ 650 <small>/mês</small></div>
+        <ul><li>5 sessões presenciais por semana</li><li>Acompanhamento em todo treino</li><li>Avaliação completa inclusa</li></ul>
+        <a class="btn ghost" href="https://tally.so/r/RW5PWv">Escolher</a></div>
+    </div>
+    <div class="deals">
+      <div class="deal"><b>Assinatura</b>Quanto mais longo o período, menor a mensalidade.<div class="chips"><span>Trimestral −10%</span><span>Semestral −15%</span><span>Anual −20%</span></div></div>
+      <div class="deal"><b>Em grupo</b>Treine com quem você gosta. Desconto para cada pessoa, somado ao da assinatura. Trio e grupo só nos planos online.<div class="chips"><span>Dupla −10%</span><span>Trio −15%</span><span>4 ou mais −20%</span></div></div>
+      <div class="deal"><b>Avaliação vira crédito</b>Contratou o Online Start ou o Premium junto com a avaliação? Metade do valor da avaliação volta como desconto.<div class="chips"><span>50% de crédito</span></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.guide{background:var(--bg)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 18px}
+.tabs button{font:600 15px "Open Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:var(--soft);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.tabs button:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.panel{background:var(--surf);border-radius:18px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px}
+.panel[hidden]{display:none}
+.panel h3{font-size:17px;margin-bottom:8px;color:var(--blue2);font-family:"Open Sans",sans-serif;font-weight:700}
+.panel ul{margin:0;padding-left:18px;font-size:15px}
+.panel li{margin-bottom:6px}
+.poses{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;grid-column:1/-1}
+.pose{background:var(--navy);border-radius:12px;padding:12px 8px;text-align:center;font-size:13px;color:var(--soft)}
+.pose svg{width:100%;height:84px;display:block;margin-bottom:6px}
+@media(max-width:760px){.panel{grid-template-columns:1fr}.poses{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="band guide" id="orientacoes">
+  <div class="wrap">
+    <h2>Orientações aos alunos</h2>
+    <div class="tabs" role="tablist" aria-label="Orientações">
+      <button role="tab" id="t-aval" aria-controls="p-aval" aria-selected="true">Avaliação presencial</button>
+      <button role="tab" id="t-fotos" aria-controls="p-fotos" aria-selected="false">Avaliação online</button>
+      <button role="tab" id="t-acomp" aria-controls="p-acomp" aria-selected="false">No acompanhamento</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-aval" aria-labelledby="t-aval">
+      <div><h3>Local e duração</h3><ul><li>Rua do Dergo, Nº 240A, Centro, Tocantinópolis/TO.</li><li>Leva de 45 a 60 minutos. Chegue 10 minutos antes.</li><li>Quinta e sexta às 16h ou 17h; sábado às 8h, 9h, 10h ou 11h.</li></ul></div>
+      <div><h3>Bioimpedância: nas horas antes</h3><ul><li>12 h antes: sem treino ou esforço intenso.</li><li>24 h antes: sem álcool.</li><li>4 h antes: sem comer e sem cafeína (café, chá preto, refrigerante de cola, energético, pré-treino).</li><li>Água liberada até 1 h antes; esvazie a bexiga na hora.</li><li>Não passe creme ou hidratante nas mãos e nos pés no dia.</li></ul></div>
+      <div><h3>Avise antes</h3><ul><li>Marca-passo ou outro aparelho implantado, ou gravidez: a bioimpedância não é feita.</li><li>Doença, febre, diarreia, dor ou lesão nova: remarcamos.</li><li>Se menstrua, o ideal é entre o 5º e o 10º dia do ciclo.</li></ul></div>
+      <div><h3>O que vestir e levar</h3><ul><li>Homens: short de academia. Mulheres: top e short, cós abaixo do umbigo.</li><li>Cabelo preso, sem acessórios de metal, descalço(a).</li><li>Laudos e exames, lista de remédios e suplementos, água e toalha.</li><li>Menores de 18 anos vêm com o responsável.</li></ul></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-fotos" aria-labelledby="t-fotos" hidden>
+      <div class="poses" id="poses"></div>
+      <div><h3>1. Fotos padrão</h3><ul><li>5 posições, nesta ordem: frente, costas, perfil direito, perfil esquerdo e costas com os braços acima da cabeça.</li><li>Local iluminado e fundo liso; alguém tira com o celular de cabeça para baixo, na altura do umbigo, a 2,5 a 3 metros, sem zoom.</li><li>Homens de sunga ou boxer; mulheres de top e short com o cós abaixo do umbigo; descalço(a), corpo inteiro na foto.</li></ul></div>
+      <div><h3>2. Vídeos de testes posturais</h3><ul><li>Quando a análise pedir, você recebe a orientação de testes simples para gravar em casa.</li><li>Mesmo padrão das fotos: corpo inteiro, celular parado, boa luz.</li></ul></div>
+      <div><h3>3. Dados que você envia</h3><ul><li>Composição corporal: bioimpedância ou dobras feitas com o seu nutricionista, com o laudo.</li><li>Testes de força na academia: você faz o máximo de repetições com a carga indicada e anota.</li><li>Laudos, exames e a lista de remédios no próprio cadastro.</li></ul></div>
+      <div><h3>Reavaliação</h3><ul><li>Fotos padrão na avaliação inicial e depois a cada 12 semanas.</li><li>Reavaliação completa a cada 12 semanas, nas mesmas condições.</li></ul></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-acomp" aria-labelledby="t-acomp" hidden>
+      <div><h3>No app MFIT</h3><ul><li>Seu treino fica no app, com vídeo de cada exercício.</li><li>Anote carga e esforço (PSE) em todo treino: é com isso que ajustamos.</li><li>Sentiu dor? Registre e avise no mesmo dia.</li></ul></div>
+      <div><h3>Retorno e reavaliação</h3><ul><li>Check-in a cada 2 semanas (Start) ou toda semana (Premium).</li><li>Resposta às suas mensagens em até 48 horas úteis.</li><li>Fotos padrão e reavaliação completa a cada 12 semanas.</li><li>Check-in pelo link que chega no seu WhatsApp, em 2 minutos.</li><li>Vídeo de execução só quando for preciso corrigir a técnica.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.files{background:var(--steel)}
+.files .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.dl{display:grid;gap:10px}
+.dl a{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border:1px solid #2d4a70;border-radius:14px;padding:14px 18px;color:var(--ink);text-decoration:none;font-weight:600;min-height:56px}
+.dl a span{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+.dl a:hover{border-color:var(--blue2)}
+@media(max-width:760px){.files .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band files" id="arquivos">
+  <div class="wrap">
+    <div><h2>Arquivos para baixar</h2><p class="lead" style="margin-top:14px">Material de apoio para quem vai começar ou já é aluno.</p></div>
+    <div class="dl">
+      <a href="https://drive.google.com/file/d/1htR9IhqHW5w7TZQMpTcq40JttrtZpxoX/view">Orientações para a avaliação <span>PDF · baixar</span></a>
+      <a href="https://drive.google.com/file/d/1GMAiJ8A-XPlL3BM-g8JbCAHFIoBF7KRs/view">Tabela de planos e preços 2027 <span>PDF · baixar</span></a>
+      <a href="https://drive.google.com/file/d/1aPX0-W3ntrtkYYpc66m0gGdoRTJKRj47/view">Tutorial das 5 fotos padrão <span>PDF · baixar</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq{background:var(--bg)}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px)}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;color:var(--ink);font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:32px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--blue2);font-size:24px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{margin:10px 0 0}
+@media(max-width:760px){.faq .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band faq" id="duvidas">
+  <div class="wrap">
+    <div><h2>Dúvidas frequentes</h2><p class="lead" style="margin-top:14px">Não achou sua resposta? Fale comigo no WhatsApp.</p></div>
+    <div>
+      <details><summary>Preciso morar em Tocantinópolis?</summary><p>Não. Os planos online atendem todo o Brasil; quem mora em outra cidade combina a avaliação direto comigo. Os planos Semipresencial e Presencial Completo são para quem treina em Tocantinópolis.</p></details>
+      <details><summary>Como recebo o treino?</summary><p>Pelo app MFIT, no celular. Cada exercício tem vídeo, e você registra cargas e esforço por lá.</p></details>
+      <details><summary>Quais as formas de pagamento?</summary><p>O primeiro pagamento é por Pix, com envio do comprovante no cadastro, ou no dia da avaliação, que aceita cartão de crédito. As mensalidades seguintes podem ser pagas pela Carteira MFIT ou por Pix.</p></details>
+      <details><summary>Por que começar pela avaliação?</summary><p>Porque é ela que mostra seu ponto de partida: composição corporal, postura, pressão e força. Com esses dados, o primeiro treino já sai ajustado para você, e dá para medir sua evolução a cada 12 semanas.</p></details>
+      <details><summary>Posso contratar com alguém?</summary><p>Pode. Dupla tem 10% de desconto para cada pessoa, trio 15% e grupo de 4 ou mais 20%, somados ao desconto da assinatura. Cada pessoa faz o próprio cadastro e informa o nome dos colegas do grupo.</p></details>
+      <details><summary>Atendem crianças e idosos?</summary><p>Sim. A avaliação e o treino seguem protocolos próprios para cada faixa de idade. Menores de 18 anos precisam do responsável no cadastro e na avaliação.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+.final{background:radial-gradient(90% 120% at 50% 0%,#13306a,var(--navy) 60%);text-align:center}
+.final h2{margin-bottom:14px}
+.final .lead{margin:0 auto 26px}
+.final .ctas{justify-content:center}
+.foot{background:#070a12;padding:28px max(5vw,16px);font-size:14px;color:var(--muted)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
+.foot a{color:var(--soft)}
+.foot .who{display:flex;align-items:center;gap:12px}
+.foot .who img{width:40px}
+.foot .links{display:flex;flex-wrap:wrap;gap:10px 20px}
+</style>
+<section class="band final">
+  <div class="wrap">
+    <h2>Seu treino começa pela avaliação.</h2>
+    <p class="lead">Faça o cadastro agora, comece com o treino de introdução e marque sua avaliação.</p>
+    <div class="ctas">
+      <a class="btn main" href="https://tally.so/r/RW5PWv">Fazer meu cadastro</a>
+      <a class="btn ghost" href="https://wa.me/556399513263?text=Ol%C3%A1%2C%20Klisma!%20Vim%20pelo%20site%20da%20ETHOS%20e%20tenho%20uma%20d%C3%BAvida.">Tirar uma dúvida</a>
+    </div>
+  </div>
+</section>
+<footer class="foot">
+  <div class="wrap">
+    <div class="who"><img src="logo.png" alt=""><div><b style="color:var(--soft)">ETHOS Consultoria</b><br>Klisma Sousa Martins · CREF 002857-G/TO</div></div>
+    <div class="links">
+      <span>WhatsApp: <a href="https://wa.me/556399513263">(63) 9951-3263</a></span>
+      <a href="https://www.instagram.com/ethos.spe/">Instagram @ethos.spe</a>
+      <a href="https://www.instagram.com/personal.klisma/">@personal.klisma</a>
+      <span>Rua do Dergo, Nº 240A, Centro, Tocantinópolis/TO</span>
+      <a href="/privacidade">Aviso de Privacidade</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+  const poses=[["Frente","f"],["Costas","b"],["Perfil direito","r"],["Perfil esquerdo","l"],["Costas, braços acima","u"]];
+  const fig=(k)=>{
+    const arms=k==="u"?'<path d="M30 30 L22 6 M50 30 L58 6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>':(k==="l"||k==="r")?'<path d="M40 30 L40 58" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>':'<path d="M30 30 L24 58 M50 30 L56 58" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>';
+    const body=(k==="l"||k==="r")?'<rect x="33" y="26" width="14" height="34" rx="7" fill="currentColor"/>':'<rect x="28" y="26" width="24" height="34" rx="9" fill="currentColor"/>';
+    const nose=k==="l"?'<circle cx="33" cy="15" r="2" fill="#011037"/>':k==="r"?'<circle cx="47" cy="15" r="2" fill="#011037"/>':'';
+    return '<svg viewBox="0 0 80 100" aria-hidden="true" style="color:#cbd5e1"><circle cx="40" cy="15" r="9" fill="currentColor"/>'+nose+body+arms+'<path d="M34 60 L33 94 M46 60 L47 94" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M8 97 H72" stroke="#3b82f6" stroke-width="2"/></svg>';
+  };
+  document.getElementById("poses").innerHTML=poses.map((p,i)=>'<div class="pose">'+fig(p[1])+'<b style="color:#fff">'+(i+1)+'</b> · '+p[0]+'</div>').join("");
+  const tabs=[...document.querySelectorAll('[role=tab]')];
+  const show=(t)=>{tabs.forEach(b=>{const on=b===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute("aria-controls")).hidden=!on;});};
+  tabs.forEach((b,i)=>{b.addEventListener("click",()=>show(b));b.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];n.focus();show(n);}});});
+  show(tabs[0]);
+}
+</script>
+</body>
+</html>
