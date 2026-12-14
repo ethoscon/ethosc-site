@@ -30,7 +30,6 @@
     <button class="sec" id="voltar">← Voltar à lista</button>
     <div class="card" style="margin-top:12px">
       <h2 id="fNome"></h2>
-      <div id="fDados" class="kv"></div>
       <div id="fAlertas" style="margin-top:10px"></div>
       <div id="historico" style="margin-top:12px"></div>
       <p id="status" class="muted" style="margin:10px 0 0"></p>
@@ -38,9 +37,23 @@
 
     <nav id="abas"></nav>
 
-    <div class="aba" data-aba="med" data-nome="1 · Medidas">
+    <div class="card aba" data-aba="ana" data-nome="1 · Anamnese">
+      <h2>1 · Anamnese (conferir com o aluno)</h2>
+      <p class="muted">Respostas do cadastro no Tally. Leia com o aluno, confirme e anote o que mudou ou faltou.</p>
+      <div id="fDados" class="kv"></div>
+      <h3>PAR-Q+</h3>
+      <div id="fParq" class="kv"></div>
+      <details style="margin-top:10px"><summary class="muted">Todas as respostas do cadastro</summary><div id="fTudo" class="kv" style="margin-top:8px"></div></details>
+      <div class="grid" style="margin-top:14px">
+        <div><label>Anamnese conferida com o aluno?</label><select data-k="anamnese_ok"><option value=""></option><option>Sim</option><option>Não</option></select></div>
+      </div>
+      <label class="muted">Complementos e correções (dores, remédios, rotina, sono, o que mudou desde o cadastro)</label>
+      <textarea data-k="anamnese_obs" rows="4"></textarea>
+    </div>
+
+    <div class="aba" data-aba="med" data-nome="2 · Medidas">
     <div class="card">
-      <h2>1 · Medidas e rota</h2>
+      <h2>2 · Medidas e rota</h2>
       <div class="grid">
         <div><label>Data da avaliação</label><input type="date" id="dAval" data-k="data"></div>
         <div><label>Massa corporal (kg)</label><input type="number" step="0.1" id="peso" data-k="peso" data-min="15" data-max="250"></div>
@@ -57,8 +70,8 @@
     </div>
 
     <div id="modulos">
-      <div class="card aba" data-mod="pa" data-aba="pa" data-nome="2 · PA e FC">
-        <h2>2 · Pressão arterial e FC de repouso</h2>
+      <div class="card aba" data-mod="pa" data-aba="pa" data-nome="3 · PA e FC">
+        <h2>3 · Pressão arterial e FC de repouso</h2>
         <p class="muted">Sentado, após 5 min de repouso; 2 medidas com 1 min de intervalo.</p>
         <div class="grid">
           <div><label>1ª PAS (mmHg)</label><input type="number" data-k="pas1" data-min="70" data-max="250"></div>
@@ -72,8 +85,8 @@
         <div class="out" id="oPA"></div>
       </div>
 
-      <div class="card aba" data-mod="bia" data-aba="bia" data-nome="3 · Bioimpedância">
-        <h2>3 · Bioimpedância (digitar do laudo do aparelho)</h2>
+      <div class="card aba" data-mod="bia" data-aba="bia" data-nome="4 · Bioimpedância">
+        <h2>4 · Bioimpedância (digitar do laudo do aparelho)</h2>
         <div class="grid">
           <div><label>Altura digitada no aparelho (cm)</label><input type="number" step="0.1" data-k="bia_altura" data-min="100" data-max="220"></div>
           <div><label>% de gordura</label><input type="number" step="0.1" data-k="bia_gordura" data-min="2" data-max="70"></div>
@@ -88,15 +101,15 @@
         <div class="out" id="oBIA"></div>
       </div>
 
-      <div class="card aba" data-mod="per" data-aba="per" data-nome="4 · Perímetros">
-        <h2>4 · Perímetros (cm)</h2>
+      <div class="card aba" data-mod="per" data-aba="per" data-nome="5 · Perímetros">
+        <h2>5 · Perímetros (cm)</h2>
         <p class="muted">Fita inelástica. Cintura no ponto médio entre a última costela e a crista ilíaca.</p>
         <div class="grid" id="gPer"></div>
         <div class="out" id="oPer"></div>
       </div>
 
-      <div class="card aba" data-mod="dob" data-aba="dob" data-nome="5 · Dobras">
-        <h2>5 · Dobras cutâneas (mm)</h2>
+      <div class="card aba" data-mod="dob" data-aba="dob" data-nome="6 · Dobras">
+        <h2>6 · Dobras cutâneas (mm)</h2>
         <p class="muted" id="dobInfo"></p>
         <div id="gDob"></div>
         <p class="muted" style="margin-top:12px">Diâmetros ósseos com paquímetro, lado direito (para a massa óssea, Von Döbeln modificada por Rocha). Opcional: sem eles, a massa muscular sai junto com a óssea.</p>
@@ -107,8 +120,8 @@
         <div class="out" id="oDob"></div>
       </div>
 
-      <div class="card aba" data-mod="pre" data-aba="pre" data-nome="6 · Preensão">
-        <h2>6 · Preensão manual (kgf)</h2>
+      <div class="card aba" data-mod="pre" data-aba="pre" data-nome="7 · Preensão">
+        <h2>7 · Preensão manual (kgf)</h2>
         <p class="muted">Sentado, ombro aduzido, cotovelo a 90°, punho neutro; 3 tentativas por mão, alternando, 1 min entre elas.</p>
         <div class="grid">
           <div><label>Mão dominante</label><select data-k="dominante"><option value=""></option><option>Direita</option><option>Esquerda</option></select></div>
@@ -122,11 +135,69 @@
         <div class="out" id="oPre"></div>
       </div>
 
-      <div class="aba" data-aba="fim" data-nome="7 · Conclusão">
+      <div class="card aba" data-aba="flex" data-nome="8 · Flexibilidade / Mobilidade">
+        <h2>8 · Flexibilidade e mobilidade</h2>
+        <p class="muted">Testes do Protocolo (Fase 2, instrumento 7), lado a lado. Diferença entre D e E entra como alerta.</p>
+        <table class="t tt">
+          <tr><th>Teste</th><th>O que avalia</th><th>Direito</th><th>Esquerdo</th></tr>
+          <tr><td>Thomas</td><td>Encurtamento dos flexores do quadril</td>
+            <td><select data-k="thomasD"><option value=""></option><option>Negativo</option><option>Positivo iliopsoas</option><option>Positivo reto femoral</option><option>Positivo ambos</option></select></td>
+            <td><select data-k="thomasE"><option value=""></option><option>Negativo</option><option>Positivo iliopsoas</option><option>Positivo reto femoral</option><option>Positivo ambos</option></select></td></tr>
+          <tr><td>Ober</td><td>Encurtamento do tensor da fáscia lata / trato iliotibial</td><td><select data-k="oberD"><option value=""></option><option>Negativo</option><option>Positivo</option></select></td><td><select data-k="oberE"><option value=""></option><option>Negativo</option><option>Positivo</option></select></td></tr>
+          <tr><td>Trendelenburg</td><td>Estabilidade do glúteo médio (apoio unipodal)</td><td><select data-k="trendD"><option value=""></option><option>Negativo</option><option>Positivo</option></select></td><td><select data-k="trendE"><option value=""></option><option>Negativo</option><option>Positivo</option></select></td></tr>
+          <tr><td>Elevação da perna estendida (°)</td><td>Encurtamento dos isquiotibiais (posteriores); abaixo de 80° = encurtado</td>
+            <td><input type="number" step="1" data-k="slrD" data-min="20" data-max="130"></td><td><input type="number" step="1" data-k="slrE" data-min="20" data-max="130"></td></tr>
+        </table>
+        <div class="out" id="oFlex"></div>
+        <label class="muted" style="display:block;margin-top:10px">Observações (dor no teste, compensações)</label>
+        <textarea data-k="flex_obs" rows="2"></textarea>
+      </div>
+
+      <div class="card aba" data-aba="post" data-nome="9 · Postura">
+        <h2>9 · Avaliação postural</h2>
+        <p class="muted">De baixo para cima (pés, joelhos, quadril, coluna, ombros, cabeça), cruzando fotos e observação. Achados com o lado (D/E) quando houver.</p>
+        <div class="grid">
+          <div><label>Fotos padrão feitas (5)</label><select data-k="fotos"><option value=""></option><option>Sim</option><option>Não</option></select></div>
+          <div><label>Teste de Adams</label><select data-k="adams"><option value=""></option><option>Não aplicado</option><option>Negativo</option><option>Positivo D</option><option>Positivo E</option></select></div>
+        </div>
+        <table class="t tt" style="margin-top:12px">
+          <tr><th>Região</th><th>Achados</th><th>Grau</th></tr>
+          <tr><td>Pés</td><td><input data-k="post_pes" placeholder="pé plano, pé cavo, pronado, supinado, hálux valgo"></td>
+            <td><select data-k="post_pes_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Joelhos</td><td><input data-k="post_joelhos" placeholder="valgo, varo, recurvado, flexo, patela medializada"></td>
+            <td><select data-k="post_joelhos_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Quadril e pelve</td><td><input data-k="post_pelve" placeholder="anteversão, retroversão, báscula (elevação D/E), rotação"></td>
+            <td><select data-k="post_pelve_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Coluna lombar</td><td><input data-k="post_lombar" placeholder="hiperlordose, retificação, escoliose"></td>
+            <td><select data-k="post_lombar_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Coluna torácica</td><td><input data-k="post_toracica" placeholder="hipercifose, retificação, escoliose"></td>
+            <td><select data-k="post_toracica_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Ombros e escápulas</td><td><input data-k="post_ombros" placeholder="protrusão, elevação D/E, escápula alada, rotação interna"></td>
+            <td><select data-k="post_ombros_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Cabeça e cervical</td><td><input data-k="post_cabeca" placeholder="anteriorização, inclinação D/E, rotação"></td>
+            <td><select data-k="post_cabeca_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+</table>
+        <div class="out" id="oPost"></div>
+        <label class="muted" style="display:block;margin-top:10px">Observações posturais</label>
+        <textarea data-k="post_obs" rows="2"></textarea>
+      </div>
+
+      <div class="aba" data-aba="fim" data-nome="10 · Meta / Recomendações">
       <div class="card">
-        <h2>7 · Observações do avaliador</h2>
+        <h2>10 · Meta e recomendações</h2>
+        <div class="grid">
+          <div style="grid-column:span 2"><label>Meta principal</label><input data-k="meta"></div>
+          <div><label>Meta mensurável (ex.: −3 kg de gordura)</label><input data-k="meta_num"></div>
+          <div><label>Reavaliação em</label><input type="date" data-k="reavaliacao"></div>
+          <div><label>Encaminhamento</label><select data-k="encaminhamento"><option value=""></option><option>Nenhum</option><option>Médico</option><option>Nutricionista</option><option>Fisioterapeuta</option><option>Outro</option></select></div>
+        </div>
+        <label class="muted" style="display:block;margin-top:10px">Recomendações ao aluno (entram na devolutiva)</label>
+        <textarea data-k="recomendacoes" rows="4" placeholder="Prioridades do treino, cuidados, hábitos"></textarea>
+      </div>
+      <div class="card">
+        <h2>Observações do avaliador</h2>
         <textarea data-k="obs" rows="4" placeholder="Achados, condições do dia, o que conferir na próxima avaliação"></textarea>
-        <p class="muted">Postural, força e VO2 entram nas próximas etapas do sistema.</p>
+        <p class="muted">RML/força e VO2 entram nas próximas etapas do sistema.</p>
       </div>
 
       <div class="card">
