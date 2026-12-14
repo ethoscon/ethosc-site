@@ -24,7 +24,9 @@ table.h{border-collapse:collapse;font-size:13px;width:100%}table.h td,table.h th
 #login{text-align:center;padding:60px 20px}.hide{display:none!important}
 @media(max-width:600px){.kv{grid-template-columns:1fr}.dob{grid-template-columns:90px repeat(3,1fr) 60px}}
 #abas{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:63px;z-index:4;background:var(--bg);padding:8px 0;margin-bottom:12px}
-#abas button{background:var(--steel);padding:7px 12px;font-size:13px}#abas button.on{background:var(--btn)}
+#abas{border-bottom:2px solid var(--steel);gap:0}
+#abas button{background:none;border-radius:0;color:var(--muted);padding:10px 16px;font-size:14px;border-bottom:3px solid transparent;margin-bottom:-2px}
+#abas button:hover{color:var(--soft)}#abas button.on{color:var(--ink);border-bottom-color:var(--blue)}
 #abas button.ok::after{content:" ✓";color:#86efac}#abas button.sujo::after{content:" •";color:#fcd34d}
 .aba{display:none}.aba.on{display:block}
 .acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--steel)}
