@@ -3,9 +3,9 @@
 header{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--navy);border-bottom:1px solid var(--steel);position:sticky;top:0;z-index:5}
 header img{height:34px;display:block}header h1{font:20px "Archivo Black",sans-serif;color:var(--ink);margin:0;letter-spacing:.5px}
 header .sp{flex:1}main{max-width:1100px;margin:0 auto;padding:20px}
-button{background:var(--btn);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:600 14px "Open Sans";cursor:pointer}
+button{background:var(--btn);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:600 14px "Open Sans",sans-serif;cursor:pointer}
 button.sec{background:var(--steel)}button:disabled{opacity:.5;cursor:default}
-input,select,textarea{background:#111827;color:var(--ink);border:1px solid var(--steel);border-radius:8px;padding:8px 10px;font:14px "Open Sans";width:100%}
+input,select,textarea{background:#111827;color:var(--ink);border:1px solid var(--steel);border-radius:8px;padding:8px 10px;font:14px "Open Sans",sans-serif;width:100%}
 input.bad{border-color:#ef4444;background:#2a1215}input.warn{border-color:#f59e0b}
 .card{background:var(--surf);border:1px solid var(--steel);border-radius:12px;padding:16px;margin-bottom:16px}
 .card.off{opacity:.45}
@@ -23,3 +23,9 @@ ul.mod{margin:0;padding-left:18px}ul.mod li{margin:3px 0}ul.mod li.off{color:var
 table.h{border-collapse:collapse;font-size:13px;width:100%}table.h td,table.h th{border-bottom:1px solid var(--steel);padding:4px 6px;text-align:left}
 #login{text-align:center;padding:60px 20px}.hide{display:none!important}
 @media(max-width:600px){.kv{grid-template-columns:1fr}.dob{grid-template-columns:90px repeat(3,1fr) 60px}}
+#abas{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:63px;z-index:4;background:var(--bg);padding:8px 0;margin-bottom:12px}
+#abas button{background:var(--steel);padding:7px 12px;font-size:13px}#abas button.on{background:var(--btn)}
+#abas button.ok::after{content:" ✓";color:#86efac}#abas button.sujo::after{content:" •";color:#fcd34d}
+.aba{display:none}.aba.on{display:block}
+.acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--steel)}
+table.t{border-collapse:collapse;font-size:14px;margin-top:8px;min-width:320px}table.t td,table.t th{border-bottom:1px solid var(--steel);padding:5px 10px;text-align:left}table.t th{color:var(--muted);font-weight:600;font-size:12px}

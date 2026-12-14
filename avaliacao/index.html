@@ -33,8 +33,12 @@
       <div id="fDados" class="kv"></div>
       <div id="fAlertas" style="margin-top:10px"></div>
       <div id="historico" style="margin-top:12px"></div>
+      <p id="status" class="muted" style="margin:10px 0 0"></p>
     </div>
 
+    <nav id="abas"></nav>
+
+    <div class="aba" data-aba="med" data-nome="1 · Medidas">
     <div class="card">
       <h2>1 · Medidas e rota</h2>
       <div class="grid">
@@ -50,9 +54,10 @@
       <h2>Prévia do protocolo</h2>
       <div id="previa"></div>
     </div>
+    </div>
 
     <div id="modulos">
-      <div class="card" data-mod="pa">
+      <div class="card aba" data-mod="pa" data-aba="pa" data-nome="2 · PA e FC">
         <h2>2 · Pressão arterial e FC de repouso</h2>
         <p class="muted">Sentado, após 5 min de repouso; 2 medidas com 1 min de intervalo.</p>
         <div class="grid">
@@ -67,7 +72,7 @@
         <div class="out" id="oPA"></div>
       </div>
 
-      <div class="card" data-mod="bia">
+      <div class="card aba" data-mod="bia" data-aba="bia" data-nome="3 · Bioimpedância">
         <h2>3 · Bioimpedância (digitar do laudo do aparelho)</h2>
         <div class="grid">
           <div><label>Altura digitada no aparelho (cm)</label><input type="number" step="0.1" data-k="bia_altura" data-min="100" data-max="220"></div>
@@ -83,21 +88,26 @@
         <div class="out" id="oBIA"></div>
       </div>
 
-      <div class="card" data-mod="per">
+      <div class="card aba" data-mod="per" data-aba="per" data-nome="4 · Perímetros">
         <h2>4 · Perímetros (cm)</h2>
         <p class="muted">Fita inelástica. Cintura no ponto médio entre a última costela e a crista ilíaca.</p>
         <div class="grid" id="gPer"></div>
         <div class="out" id="oPer"></div>
       </div>
 
-      <div class="card" data-mod="dob">
+      <div class="card aba" data-mod="dob" data-aba="dob" data-nome="5 · Dobras">
         <h2>5 · Dobras cutâneas (mm)</h2>
         <p class="muted" id="dobInfo"></p>
         <div id="gDob"></div>
+        <p class="muted" style="margin-top:12px">Diâmetros ósseos com paquímetro, lado direito (para a massa óssea, Von Döbeln modificada por Rocha). Opcional: sem eles, a massa muscular sai junto com a óssea.</p>
+        <div class="grid">
+          <div><label>Biestiloide do punho (cm)</label><input type="number" step="0.1" data-k="diam_punho" data-min="3.5" data-max="8.5"></div>
+          <div><label>Biepicondilar do fêmur (cm)</label><input type="number" step="0.1" data-k="diam_femur" data-min="6" data-max="13"></div>
+        </div>
         <div class="out" id="oDob"></div>
       </div>
 
-      <div class="card" data-mod="pre">
+      <div class="card aba" data-mod="pre" data-aba="pre" data-nome="6 · Preensão">
         <h2>6 · Preensão manual (kgf)</h2>
         <p class="muted">Sentado, ombro aduzido, cotovelo a 90°, punho neutro; 3 tentativas por mão, alternando, 1 min entre elas.</p>
         <div class="grid">
@@ -112,6 +122,7 @@
         <div class="out" id="oPre"></div>
       </div>
 
+      <div class="aba" data-aba="fim" data-nome="7 · Conclusão">
       <div class="card">
         <h2>7 · Observações do avaliador</h2>
         <textarea data-k="obs" rows="4" placeholder="Achados, condições do dia, o que conferir na próxima avaliação"></textarea>
@@ -120,8 +131,10 @@
 
       <div class="card">
         <div id="pendencias"></div>
-        <button id="salvar">Salvar avaliação no Google Drive</button>
-        <span id="status" class="muted" style="margin-left:10px"></span>
+        <button id="salvar">Concluir a avaliação e gerar o resumo do prontuário</button>
+        <p id="stFim" class="muted"></p>
+        <p class="muted">Cada aba tem o seu "Salvar": grava a avaliação como "em andamento" no Drive. Só aqui ela é concluída.</p>
+      </div>
       </div>
     </div>
   </section>
