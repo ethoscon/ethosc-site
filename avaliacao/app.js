@@ -5,7 +5,7 @@ const PLANILHA_TALLY='1R5EFPzptpsArjxQaZcHqi_YNafY7bj02vFpIC_6bv6A';
 const ABA_TALLY='Página1';
 const PASTA='ETHOS – Avaliações';
 const SCOPES='https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
-const VERSAO='2026-12-14c';
+const VERSAO='2026-12-14d';
 
 let token=null,linhas=[],cab=[],LMS=null,atual=null,calc={},historico=[],baseP=null,idAv=null;
 const $=id=>document.getElementById(id);
@@ -88,6 +88,8 @@ async function abrir(a){atual=a;$('lista').classList.add('hide');$('ficha').clas
     ['Plano','Qual plano você quer contratar?'],['Avaliação','Como vai ser a sua avaliação?'],['Pacote','Avaliação física'],['Treina hoje','Você treina hoje?'],
     ['Objetivo principal','Objetivo principal'],['Objetivo secundário','Objetivo secundário'],['Menstrua','Você menstrua?'],['Última menstruação','Data da última menstruação']];
   $('fDados').innerHTML=cs.filter(([l,k])=>C(a,k)).map(([l,k])=>`<b>${l}</b><span>${esc(C(a,k))}</span>`).join('');
+  const pq=cab.filter(c=>/^[1-7]\. /.test(c));$('fParq').innerHTML=pq.map(k=>`<b>${esc(k)}</b><span class="${/^sim/i.test(C(a,k))?'tag bad':''}">${esc(C(a,k)||'—')}</span>`).join('')||'<span class="muted">Sem PAR-Q+ no cadastro.</span>';
+  $('fTudo').innerHTML=cab.filter(k=>C(a,k)).map(k=>`<b>${esc(k)}</b><span>${esc(C(a,k))}</span>`).join('');
   const al=alertas(a);$('fAlertas').innerHTML=al.length?al.map(([t,x])=>`<span class="tag ${t}">${esc(x)}</span>`).join(''):'<span class="tag ok">Sem alertas no PAR-Q+ e na anamnese</span>';
   document.querySelectorAll('#ficha [data-k]').forEach(el=>{el.value='';el.classList.remove('bad','warn')});
   $('dAval').value=new Date().toISOString().slice(0,10);
@@ -103,7 +105,9 @@ async function abrir(a){atual=a;$('lista').classList.add('hide');$('ficha').clas
   if(!idAv)idAv=sub+'-'+new Date().toISOString().slice(0,16);
   document.querySelectorAll('#abas button').forEach(b=>{b.classList.remove('sujo','ok');const p=document.querySelector(`.aba[data-aba="${b.dataset.aba}"]`);
     if(and&&[...p.querySelectorAll('[data-k]')].some(el=>el.value&&el.dataset.k!=='data'))b.classList.add('ok')});
-  irAba('med');renderHistorico();calcular()}
+  const fm=document.querySelector('[data-k="meta"]');if(!fm.value)fm.value=C(a,'Objetivo principal');
+  const fr=document.querySelector('[data-k="reavaliacao"]');if(!fr.value){const d=new Date($('dAval').value+'T12:00');d.setDate(d.getDate()+84);fr.value=d.toISOString().slice(0,10)}
+  irAba('ana');renderHistorico();calcular()}
 $('voltar').onclick=()=>{$('ficha').classList.add('hide');$('lista').classList.remove('hide');renderLista()};
 document.addEventListener('input',e=>{if(!atual||!e.target.dataset||!e.target.dataset.k)return;
   localStorage.setItem(chaveRasc(atual),JSON.stringify(Object.assign(campos(),{_id:idAv})));calcular();
@@ -146,7 +150,7 @@ function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
   const ref=f0.data?new Date(f0.data+'T12:00'):new Date();
   const nasc=parseData(C(a,'Data de nascimento')),id=idade(nasc,ref),sx=sexo(a),f=id?faixa(id.anos):null;
   const jovem=f==='CRIANÇA'||f==='ADOLESCENTE',menor=id&&id.anos<18,esp=especial(a);
-  P.push(...validaFaixas());if(!nasc)P.push('Data de nascimento ausente no cadastro');if(!sx)P.push('Sexo ausente no cadastro');
+  P.push(...validaFaixas());if(f0.anamnese_ok!=='Sim')P.push('Conferir a anamnese com o aluno');if(!f0.meta)P.push('Definir a meta principal');if(!nasc)P.push('Data de nascimento ausente no cadastro');if(!sx)P.push('Sexo ausente no cadastro');
   const p=num(f0.peso),h=num(f0.estatura);let imc=null,z=null,zE=null,estado=null,obes=false;
   let res=`<div class="kv"><b>Idade na avaliação</b><span>${id?id.anos+' anos e '+id.meses+' meses':'—'}</span><b>Faixa (OMS)</b><span>${f||'—'}</span>`;
   if(p&&h){imc=p/Math.pow(h/100,2);res+=`<b>IMC</b><span>${r1(imc)} kg/m²</span>`;
@@ -192,7 +196,7 @@ function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
     tb+=`<tr><td>${g}</td><td>${l}</td><td>${r1(vd)}</td><td>${r1(ve)}</td><td>${r1(Math.abs(vd-ve))}</td><td>${r1(pc)}%</td><td>${lado==='='?'—':lado}</td><td>${cl}</td></tr>`;
     if(pc>10)A.push(`${l}: diferença D/E de ${r1(pc)}% (${r1(vd)} × ${r1(ve)} cm), maior à ${lado==='D'?'direita':'esquerda'}: confirme a medida e investigue`)}
   if(tb)o+=`<table class="t"><tr><th></th><th>Assimetria D/E</th><th>D (cm)</th><th>E (cm)</th><th>Dif. (cm)</th><th>%</th><th>Maior</th><th></th></tr>${tb}</table>
-    <p class="muted">Até 5% simétrico · 5 a 10% atenção · acima de 10% assimetria. Membros superiores são cruzados com a preensão manual (aba 6); os inferiores, com os testes de força de MMII quando entrarem.</p>`;
+    <p class="muted">Até 5% simétrico · 5 a 10% atenção · acima de 10% assimetria. Membros superiores são cruzados com a preensão manual (aba Preensão); os inferiores, com os testes de força de MMII quando entrarem.</p>`;
   for(const s of ['D','E']){const cx=per('coxa'+s),pt=per('pant'+s);if(cx&&pt&&cx<=pt)P.push(`Coxa ${s} menor ou igual à panturrilha ${s}: medidas trocadas?`)}
   if(per('bracoC'+'D')&&per('bracoD')&&per('bracoCD')<per('bracoD'))A.push('Braço contraído D menor que relaxado: confira');
   const ci=per('cintura'),qu=per('quadril');
@@ -381,5 +385,7 @@ ${f0.bia_mme||f0.bia_mlg?`<p><b>Bioimpedância:</b> MLG ${esc(f0.bia_mlg)} kg; M
 <h2>Pendências</h2><ul>${c.pendencias.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>Nenhuma</li>'}</ul>
 <h2>Cadastro (Tally)</h2><ul>${alertas(a).map(x=>`<li>${esc(x[1])}</li>`).join('')||'<li>Sem alertas no PAR-Q+ e na anamnese</li>'}
 ${li('Objetivo principal',C(a,'Objetivo principal'))}${li('Objetivo secundário',C(a,'Objetivo secundário'))}${li('Treina hoje',C(a,'Você treina hoje?'))}</ul>
+<h2>Anamnese</h2><ul>${li('Conferida com o aluno',f0.anamnese_ok||'não')}${li('Complementos',f0.anamnese_obs)}</ul>
+<h2>Meta e recomendações</h2><ul>${li('Meta principal',f0.meta)}${li('Meta mensurável',f0.meta_num)}${li('Reavaliação em',f0.reavaliacao)}${li('Encaminhamento',f0.encaminhamento)}${li('Recomendações',f0.recomendacoes)}</ul>
 <h2>Observações do avaliador</h2><p>${esc(f0.obs)}</p>
 <p><i>Gerado pelo Sistema de Avaliação ETHOS (${VERSAO}). Klisma Sousa Martins · CREF 002857-G/TO.</i></p></body></html>`}
