@@ -5,7 +5,7 @@ const PLANILHA_TALLY='1R5EFPzptpsArjxQaZcHqi_YNafY7bj02vFpIC_6bv6A';
 const ABA_TALLY='Página1';
 const PASTA='ETHOS – Avaliações';
 const SCOPES='https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
-const VERSAO='2026-12-14';
+const VERSAO='2026-12-14b';
 
 let token=null,linhas=[],cab=[],LMS=null,atual=null,calc={},historico=[];
 const $=id=>document.getElementById(id);
@@ -170,17 +170,19 @@ function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
   const card=document.querySelector('[data-mod="dob"]');card.classList.toggle('off',obes);
   let lista=jovem?DOB_JOVEM:DOB_ADULTO,info='';
   if(obes)info='Rota de obesidade: sem dobras. Use bioimpedância, perímetros e relações de cintura.';
-  else if(jovem)info=id.anos>=8&&id.anos<=18?'Slaughter et al. (1988): tríceps + panturrilha medial, lado direito, 3 medidas.':'Fora da faixa de validação de Slaughter (8–18 anos): registrar as dobras sem calcular % de gordura.';
-  else if(f==='ADULTO')info=`Jackson & Pollock 7 dobras, equação ${sx==='feminino'?'feminina (1980)':'masculina (1978)'}, Siri; lado direito, 3 medidas.`;
+  else if(jovem)info=id.anos>=8&&id.anos<=18?'Slaughter et al. (1988): tríceps + panturrilha medial, lado direito, 2 medidas em rodízio (3ª se diferirem mais de 2 mm).':'Fora da faixa de validação de Slaughter (8–18 anos): registrar as dobras sem calcular % de gordura.';
+  else if(f==='ADULTO')info=`Jackson & Pollock 7 dobras, equação ${sx==='feminino'?'feminina (1980)':'masculina (1978)'}, Siri; lado direito, 2 medidas em rodízio (3ª se diferirem mais de 2 mm).`;
   else info='Idoso: registrar as 7 dobras; equação específica para idoso ainda em definição.';
   $('dobInfo').textContent=info;
   const chave=lista.map(x=>x[0]).join();if($('gDob').dataset.k!==chave){const vals=campos();
-    $('gDob').innerHTML='<div class="dob"><span></span><label>1ª</label><label>2ª</label><label>3ª</label><label>Média</label></div>'+lista.map(([k,l])=>`<div class="dob"><b>${l}</b>${[1,2,3].map(i=>`<input type="number" step="0.5" data-k="dob_${k}${i}" data-min="2" data-max="70">`).join('')}<span id="m_${k}"></span></div>`).join('');
+    $('gDob').innerHTML='<div class="dob"><span></span><label>1ª</label><label>2ª</label><label>3ª (se diferença > 2 mm)</label><label>Valor</label></div>'+lista.map(([k,l])=>`<div class="dob"><b>${l}</b>${[1,2,3].map(i=>`<input type="number" step="0.5" data-k="dob_${k}${i}" data-min="2" data-max="70">`).join('')}<span id="m_${k}"></span></div>`).join('');
     $('gDob').dataset.k=chave;preencher(vals)}
   let soma=0,completo=true;o='';
-  if(!obes){for(const [k] of lista){const v=[1,2,3].map(i=>num(f0['dob_'+k+i])).filter(x=>x!=null);const m=media(v);
-      $('m_'+k).textContent=m==null?'':r1(m);if(m==null)completo=false;else soma+=m;
-      if(v.length>=2&&Math.max(...v)-Math.min(...v)>2)A.push(`Dobra ${k}: diferença maior que 2 mm entre medidas`)}
+  if(!obes){for(const [k,l] of lista){const a1=num(f0['dob_'+k+'1']),a2=num(f0['dob_'+k+'2']),a3=num(f0['dob_'+k+'3']);
+      const precisa3=a1!=null&&a2!=null&&Math.abs(a1-a2)>2;const el3=document.querySelector(`[data-k="dob_${k}3"]`);
+      if(el3){el3.disabled=!precisa3;el3.placeholder=precisa3?'refazer':'';if(!precisa3&&el3.value){el3.value=''}}
+      let m=null;if(a1!=null&&a2!=null){if(!precisa3)m=(a1+a2)/2;else if(a3!=null)m=[a1,a2,a3].sort((x,y)=>x-y)[1];else P.push(`Dobra ${l}: diferença maior que 2 mm, fazer a 3ª medida`)}
+      $('m_'+k).textContent=m==null?'':r1(m);if(m==null)completo=false;else soma+=m}
     calc.dobras_soma=completo?soma:null;
     if(completo){if(jovem&&id.anos>=8&&id.anos<=18){calc.gordura=sx==='feminino'?0.610*soma+5.1:0.735*soma+1.0;calc.equacao='Slaughter (tríceps+panturrilha)'}
       else if(f==='ADULTO'&&sx){const D=sx==='masculino'?1.112-0.00043499*soma+0.00000055*soma*soma-0.00028826*id.anos:1.097-0.00046971*soma+0.00000056*soma*soma-0.00012828*id.anos;
