@@ -5,7 +5,7 @@ const PLANILHA_TALLY='1R5EFPzptpsArjxQaZcHqi_YNafY7bj02vFpIC_6bv6A';
 const ABA_TALLY='Página1';
 const PASTA='ETHOS – Avaliações';
 const SCOPES='https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
-const VERSAO='2026-12-14e';
+const VERSAO='2026-12-14f';
 
 let token=null,linhas=[],cab=[],LMS=null,atual=null,calc={},historico=[],baseP=null,idAv=null;
 const $=id=>document.getElementById(id);
@@ -124,7 +124,7 @@ ABAS.forEach((p,i)=>{if(p.dataset.aba==='fim')return;const d=document.createElem
   (p.classList.contains('card')?p:p.lastElementChild).appendChild(d);
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>salvarAba(p,b.dataset.s==='1'?ABAS[i+1].dataset.aba:null,d.querySelector('span')))});
 async function salvarAba(p,prox,st){st.textContent='Salvando…';
-  try{await gravar('em andamento');const h=new Date().toTimeString().slice(0,5);st.textContent='Salvo no Drive às '+h+' (em andamento).';
+  try{const sit=await gravar('em andamento');const h=new Date().toTimeString().slice(0,5);st.textContent='Salvo no Drive às '+h+' ('+sit+').';
     document.querySelectorAll('#abas button.sujo').forEach(b=>{b.classList.remove('sujo');b.classList.add('ok')});
     document.querySelector(`#abas button[data-aba="${p.dataset.aba}"]`).classList.add('ok');if(prox)irAba(prox)}
   catch(e){st.textContent='Erro ao salvar: '+e.message+' (o rascunho continua guardado neste aparelho).'}}
@@ -348,10 +348,11 @@ function renderHistorico(){const hs=historico.filter(h=>h.submission===C(atual,'
   const L=[['Data','data'],['Peso','peso'],['Estatura','estatura'],['IMC','imc',r1],['z IMC','z_imc',r2],['% gord. dobras','gordura',r1],['% gord. BIA','bia_gordura'],['Cintura','per_cintura'],['PA','pa'],['Preensão D/E','pre']];
   const lin=h=>Object.assign({},h.campos||{},h.calc||{},{pa:h.calc&&h.calc.pas?Math.round(h.calc.pas)+'/'+Math.round(h.calc.pad):'',pre:h.calc&&h.calc.preD?r1(h.calc.preD)+'/'+r1(h.calc.preE):''});
   $('historico').innerHTML='<b>Avaliações anteriores</b><table class="h"><tr>'+L.map(x=>`<th>${x[0]}</th>`).join('')+'</tr>'+
-    hs.map(h=>{const d=lin(h);return'<tr>'+L.map(([_,k,fm])=>`<td>${esc(fm?fm(num(d[k])):d[k]??'')}</td>`).join('')+'</tr>'}).join('')+'</table>'}
+    hs.map(h=>{const d=lin(h);return'<tr>'+L.map(([_,k,fm])=>{const v=fm?fm(num(d[k])):d[k];return`<td>${esc(v===''||v==null?'—':v)}</td>`}).join('')+'</tr>'}).join('')+'</table>'}
 
 // Grava (ou regrava) a linha desta avaliação na planilha. status: 'em andamento' ou 'concluída'.
 async function gravar(status){const a=atual;calcular();const f0=campos();
+  const ant=historico.find(h=>h.id===idAv);if(ant&&ant.status==='concluída')status='concluída'; // edição depois de concluir não reabre a avaliação
   if(!BASE.planilha)await base();
   const reg={campos:f0,calc,data:f0.data,peso:num(f0.peso)};
   const row=[idAv,new Date().toISOString(),C(a,'Submission ID'),C(a,'Nome completo'),C(a,'Data de nascimento'),C(a,'Sexo'),f0.data,calc.idade,calc.faixa,calc.rota,num(f0.peso),num(f0.estatura),
@@ -362,7 +363,7 @@ async function gravar(status){const a=atual;calcular();const f0=campos();
   if(i>0)await api(`https://sheets.googleapis.com/v4/spreadsheets/${BASE.planilha}/values/${encodeURIComponent(`Avaliações!A${i+1}:AJ${i+1}`)}?valueInputOption=RAW`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:[row]})});
   else await api(`https://sheets.googleapis.com/v4/spreadsheets/${BASE.planilha}/values/Avaliações!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:[row]})});
   historico=historico.filter(h=>h.id!==idAv);historico.push(Object.assign(JSON.parse(JSON.stringify(reg)),{submission:C(a,'Submission ID'),id:idAv,registrado:row[1],status}));
-  localStorage.setItem(chaveRasc(a),JSON.stringify(Object.assign(f0,{_id:idAv})))}
+  localStorage.setItem(chaveRasc(a),JSON.stringify(Object.assign(f0,{_id:idAv})));renderHistorico();return status}
 
 const st=x=>{$('status').textContent=x;$('stFim').textContent=x};
 async function salvar(){const a=atual;if(!a)return;calcular();const f0=campos();
