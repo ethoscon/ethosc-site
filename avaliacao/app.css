@@ -33,3 +33,4 @@ table.h{border-collapse:collapse;font-size:13px;width:100%}table.h td,table.h th
 table.t{border-collapse:collapse;font-size:14px;margin-top:8px;min-width:320px}table.t td,table.t th{border-bottom:1px solid var(--steel);padding:5px 10px;text-align:left}table.t th{color:var(--muted);font-weight:600;font-size:12px}
 h3{font:600 14px "Open Sans",sans-serif;color:var(--soft);margin:14px 0 6px}details summary{cursor:pointer}textarea{margin-top:4px}
 #abas{flex-wrap:nowrap;overflow-x:auto}#abas button{white-space:nowrap;flex:none}#salvar{margin-top:12px}
+table.tt{width:100%}table.tt td{vertical-align:middle}table.tt td:first-child{color:var(--soft);font-weight:600;white-space:nowrap}table.tt select,table.tt input{min-width:110px}

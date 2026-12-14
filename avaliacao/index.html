@@ -135,9 +135,56 @@
         <div class="out" id="oPre"></div>
       </div>
 
-      <div class="aba" data-aba="fim" data-nome="8 · Meta / Recomendações">
+      <div class="card aba" data-aba="flex" data-nome="8 · Flexibilidade / Mobilidade">
+        <h2>8 · Flexibilidade e mobilidade</h2>
+        <p class="muted">Testes do Protocolo (Fase 2, instrumento 7), lado a lado. Diferença entre D e E entra como alerta.</p>
+        <table class="t tt">
+          <tr><th>Teste</th><th>O que avalia</th><th>Direito</th><th>Esquerdo</th></tr>
+          <tr><td>Thomas</td><td>Encurtamento dos flexores do quadril</td>
+            <td><select data-k="thomasD"><option value=""></option><option>Negativo</option><option>Positivo iliopsoas</option><option>Positivo reto femoral</option><option>Positivo ambos</option></select></td>
+            <td><select data-k="thomasE"><option value=""></option><option>Negativo</option><option>Positivo iliopsoas</option><option>Positivo reto femoral</option><option>Positivo ambos</option></select></td></tr>
+          <tr><td>Ober</td><td>Encurtamento do tensor da fáscia lata / trato iliotibial</td><td><select data-k="oberD"><option value=""></option><option>Negativo</option><option>Positivo</option></select></td><td><select data-k="oberE"><option value=""></option><option>Negativo</option><option>Positivo</option></select></td></tr>
+          <tr><td>Trendelenburg</td><td>Estabilidade do glúteo médio (apoio unipodal)</td><td><select data-k="trendD"><option value=""></option><option>Negativo</option><option>Positivo</option></select></td><td><select data-k="trendE"><option value=""></option><option>Negativo</option><option>Positivo</option></select></td></tr>
+          <tr><td>Elevação da perna estendida (°)</td><td>Encurtamento dos isquiotibiais (posteriores); abaixo de 80° = encurtado</td>
+            <td><input type="number" step="1" data-k="slrD" data-min="20" data-max="130"></td><td><input type="number" step="1" data-k="slrE" data-min="20" data-max="130"></td></tr>
+        </table>
+        <div class="out" id="oFlex"></div>
+        <label class="muted" style="display:block;margin-top:10px">Observações (dor no teste, compensações)</label>
+        <textarea data-k="flex_obs" rows="2"></textarea>
+      </div>
+
+      <div class="card aba" data-aba="post" data-nome="9 · Postura">
+        <h2>9 · Avaliação postural</h2>
+        <p class="muted">De baixo para cima (pés, joelhos, quadril, coluna, ombros, cabeça), cruzando fotos e observação. Achados com o lado (D/E) quando houver.</p>
+        <div class="grid">
+          <div><label>Fotos padrão feitas (5)</label><select data-k="fotos"><option value=""></option><option>Sim</option><option>Não</option></select></div>
+          <div><label>Teste de Adams</label><select data-k="adams"><option value=""></option><option>Não aplicado</option><option>Negativo</option><option>Positivo D</option><option>Positivo E</option></select></div>
+        </div>
+        <table class="t tt" style="margin-top:12px">
+          <tr><th>Região</th><th>Achados</th><th>Grau</th></tr>
+          <tr><td>Pés</td><td><input data-k="post_pes" placeholder="pé plano, pé cavo, pronado, supinado, hálux valgo"></td>
+            <td><select data-k="post_pes_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Joelhos</td><td><input data-k="post_joelhos" placeholder="valgo, varo, recurvado, flexo, patela medializada"></td>
+            <td><select data-k="post_joelhos_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Quadril e pelve</td><td><input data-k="post_pelve" placeholder="anteversão, retroversão, báscula (elevação D/E), rotação"></td>
+            <td><select data-k="post_pelve_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Coluna lombar</td><td><input data-k="post_lombar" placeholder="hiperlordose, retificação, escoliose"></td>
+            <td><select data-k="post_lombar_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Coluna torácica</td><td><input data-k="post_toracica" placeholder="hipercifose, retificação, escoliose"></td>
+            <td><select data-k="post_toracica_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Ombros e escápulas</td><td><input data-k="post_ombros" placeholder="protrusão, elevação D/E, escápula alada, rotação interna"></td>
+            <td><select data-k="post_ombros_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+<tr><td>Cabeça e cervical</td><td><input data-k="post_cabeca" placeholder="anteriorização, inclinação D/E, rotação"></td>
+            <td><select data-k="post_cabeca_grau"><option value=""></option><option>Alinhado</option><option>Leve</option><option>Moderado</option><option>Acentuado</option></select></td></tr>
+</table>
+        <div class="out" id="oPost"></div>
+        <label class="muted" style="display:block;margin-top:10px">Observações posturais</label>
+        <textarea data-k="post_obs" rows="2"></textarea>
+      </div>
+
+      <div class="aba" data-aba="fim" data-nome="10 · Meta / Recomendações">
       <div class="card">
-        <h2>8 · Meta e recomendações</h2>
+        <h2>10 · Meta e recomendações</h2>
         <div class="grid">
           <div style="grid-column:span 2"><label>Meta principal</label><input data-k="meta"></div>
           <div><label>Meta mensurável (ex.: −3 kg de gordura)</label><input data-k="meta_num"></div>
@@ -150,7 +197,7 @@
       <div class="card">
         <h2>Observações do avaliador</h2>
         <textarea data-k="obs" rows="4" placeholder="Achados, condições do dia, o que conferir na próxima avaliação"></textarea>
-        <p class="muted">Postural, força e VO2 entram nas próximas etapas do sistema.</p>
+        <p class="muted">RML/força e VO2 entram nas próximas etapas do sistema.</p>
       </div>
 
       <div class="card">

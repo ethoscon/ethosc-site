@@ -5,7 +5,7 @@ const PLANILHA_TALLY='1R5EFPzptpsArjxQaZcHqi_YNafY7bj02vFpIC_6bv6A';
 const ABA_TALLY='Página1';
 const PASTA='ETHOS – Avaliações';
 const SCOPES='https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
-const VERSAO='2026-12-14d';
+const VERSAO='2026-12-14e';
 
 let token=null,linhas=[],cab=[],LMS=null,atual=null,calc={},historico=[],baseP=null,idAv=null;
 const $=id=>document.getElementById(id);
@@ -116,7 +116,7 @@ document.addEventListener('input',e=>{if(!atual||!e.target.dataset||!e.target.da
 // ---------- Abas: cada protocolo numa aba, com Salvar ----------
 const ABAS=[...document.querySelectorAll('.aba')];
 $('abas').innerHTML=ABAS.map(p=>`<button type="button" data-aba="${p.dataset.aba}">${p.dataset.nome}</button>`).join('');
-function irAba(k){ABAS.forEach(p=>p.classList.toggle('on',p.dataset.aba===k));document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('on',b.dataset.aba===k));
+function irAba(k){ABAS.forEach(p=>p.classList.toggle('on',p.dataset.aba===k));document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('on',b.dataset.aba===k));const bt=document.querySelector(`#abas button[data-aba="${k}"]`);if(bt)bt.scrollIntoView({inline:'nearest',block:'nearest'});
   const t=$('abas').getBoundingClientRect().top+window.scrollY-70;if(window.scrollY>t)window.scrollTo(0,t)}
 document.querySelectorAll('#abas button').forEach(b=>b.onclick=()=>irAba(b.dataset.aba));
 ABAS.forEach((p,i)=>{if(p.dataset.aba==='fim')return;const d=document.createElement('div');d.className='acoes';
@@ -240,6 +240,26 @@ function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
     o+=cruzarPreensao(f0.dominante,per,A);if(pd.length<3||pe.length<3)P.push('Preensão: fazer as 3 tentativas por mão');if(!f0.dominante)P.push('Preensão: marcar a mão dominante')}
   else P.push('Fazer a preensão manual');
   $('oPre').innerHTML=o;
+
+  // Flexibilidade e mobilidade
+  o='';const neg2=v=>!v||/^negativo/i.test(v);const ach=[];
+  for(const [k,l] of [['thomas','Thomas'],['ober','Ober'],['trend','Trendelenburg']]){const d=f0[k+'D'],e=f0[k+'E'];
+    if(!d||!e){P.push(`Flexibilidade: teste de ${l} nos dois lados`);continue}
+    if(!neg2(d)||!neg2(e))ach.push(`${l}: D ${d.toLowerCase()} · E ${e.toLowerCase()}`);if(d!==e)A.push(`${l}: resultado diferente entre D e E`)}
+  const sd=num(f0.slrD),se=num(f0.slrE);
+  if(sd!=null&&se!=null){const enc=[sd<80?'D':'',se<80?'E':''].filter(Boolean);o+=`Elevação da perna estendida: D ${sd}° · E ${se}°`+(enc.length?` → <b>posteriores encurtados (${enc.join(' e ')})</b>`:' → sem encurtamento');
+    if(enc.length)ach.push('Posteriores encurtados '+enc.join('/'));if(Math.abs(sd-se)>=10)A.push(`Elevação da perna estendida: diferença de ${Math.abs(sd-se)}° entre D e E`)}
+  else P.push('Flexibilidade: elevação da perna estendida nos dois lados');
+  calc.flex=ach;o=(ach.length?'<b>Achados:</b> '+ach.map(esc).join(' · ')+'<br>':'<span class="tag ok">Sem achados nos testes positivos</span><br>')+o;$('oFlex').innerHTML=o;
+
+  // Postura
+  const REG=[['pes','Pés'],['joelhos','Joelhos'],['pelve','Quadril e pelve'],['lombar','Coluna lombar'],['toracica','Coluna torácica'],['ombros','Ombros e escápulas'],['cabeca','Cabeça e cervical']];
+  calc.postura=REG.filter(([k])=>f0['post_'+k]&&f0['post_'+k+'_grau']!=='Alinhado').map(([k,l])=>`${l}: ${f0['post_'+k]}${f0['post_'+k+'_grau']?' ('+f0['post_'+k+'_grau'].toLowerCase()+')':''}`);
+  const semGrau=REG.filter(([k])=>!f0['post_'+k+'_grau']).length;if(semGrau)P.push(`Postura: marcar o grau em ${semGrau} região(ões)`);
+  if(f0.fotos!=='Sim')P.push('Postura: fazer as 5 fotos padrão');
+  if(menor&&(!f0.adams||f0.adams==='Não aplicado'))P.push('Postura: teste de Adams (obrigatório em menores)');
+  if(/^Positivo/.test(f0.adams||''))A.push('Adams positivo: suspeita de escoliose, encaminhar para avaliação médica');
+  $('oPost').innerHTML=calc.postura.length?'<b>Achados:</b> '+calc.postura.map(esc).join(' · '):(semGrau?'':'<span class="tag ok">Alinhado em todas as regiões</span>');
   calc.pendencias=P;calc.alertas=A;
   $('pendencias').innerHTML=(P.length?'<p><b>Pendências</b></p>'+P.map(x=>`<span class="tag warn">${esc(x)}</span>`).join(''):'<span class="tag ok">Sem pendências</span>')+
     (A.length?'<p><b>Alertas</b></p>'+A.map(x=>`<span class="tag bad">${esc(x)}</span>`).join(''):'');
@@ -385,6 +405,8 @@ ${f0.bia_mme||f0.bia_mlg?`<p><b>Bioimpedância:</b> MLG ${esc(f0.bia_mlg)} kg; M
 <h2>Pendências</h2><ul>${c.pendencias.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>Nenhuma</li>'}</ul>
 <h2>Cadastro (Tally)</h2><ul>${alertas(a).map(x=>`<li>${esc(x[1])}</li>`).join('')||'<li>Sem alertas no PAR-Q+ e na anamnese</li>'}
 ${li('Objetivo principal',C(a,'Objetivo principal'))}${li('Objetivo secundário',C(a,'Objetivo secundário'))}${li('Treina hoje',C(a,'Você treina hoje?'))}</ul>
+<h2>Flexibilidade e mobilidade</h2><ul>${li('Thomas D/E',[f0.thomasD,f0.thomasE].filter(Boolean).join(' / '))}${li('Ober D/E',[f0.oberD,f0.oberE].filter(Boolean).join(' / '))}${li('Trendelenburg D/E',[f0.trendD,f0.trendE].filter(Boolean).join(' / '))}${li('Elevação da perna estendida D/E',f0.slrD||f0.slrE?(f0.slrD||'?')+'° / '+(f0.slrE||'?')+'°':'')}${li('Observações',f0.flex_obs)}</ul>
+<h2>Postura</h2><ul>${li('Fotos padrão',f0.fotos)}${li('Adams',f0.adams)}${(c.postura||[]).map(x=>li('Achado',x)).join('')}${li('Observações',f0.post_obs)}</ul>
 <h2>Anamnese</h2><ul>${li('Conferida com o aluno',f0.anamnese_ok||'não')}${li('Complementos',f0.anamnese_obs)}</ul>
 <h2>Meta e recomendações</h2><ul>${li('Meta principal',f0.meta)}${li('Meta mensurável',f0.meta_num)}${li('Reavaliação em',f0.reavaliacao)}${li('Encaminhamento',f0.encaminhamento)}${li('Recomendações',f0.recomendacoes)}</ul>
 <h2>Observações do avaliador</h2><p>${esc(f0.obs)}</p>
