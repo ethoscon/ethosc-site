@@ -8,33 +8,14 @@
 <link rel="icon" href="../logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<style>
-:root{--bg:#0b0f19;--surf:#1f2937;--navy:#011037;--steel:#203b5c;--ink:#fff;--soft:#e2e8f0;--body:#cbd5e1;--muted:#94a3b8;--blue:#3b82f6;--btn:#056cd3;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--body);font:15px/1.5 "Open Sans",sans-serif}
-header{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--navy);border-bottom:1px solid var(--steel)}
-header img{height:34px}header h1{font:20px "Archivo Black",sans-serif;color:var(--ink);margin:0;letter-spacing:.5px}
-header .sp{flex:1}main{max-width:1100px;margin:0 auto;padding:20px}
-button{background:var(--btn);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:600 14px "Open Sans";cursor:pointer}
-button.sec{background:var(--steel)}input,select{background:var(--surf);color:var(--ink);border:1px solid var(--steel);border-radius:8px;padding:8px 10px;font:14px "Open Sans";width:100%}
-.card{background:var(--surf);border:1px solid var(--steel);border-radius:12px;padding:16px;margin-bottom:16px}
-h2{font:17px "Archivo Black",sans-serif;color:var(--ink);margin:0 0 12px}h3{color:var(--soft);font-size:14px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.5px}
-.list .row{display:flex;gap:12px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--steel);cursor:pointer}.list .row:hover{background:#263244}
-.row .nm{flex:1;color:var(--ink);font-weight:600}.muted{color:var(--muted);font-size:13px}
-.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px 4px 2px 0;background:var(--steel);color:var(--soft)}
-.tag.warn{background:#4a3410;color:#fcd34d}.tag.bad{background:#4c1616;color:#fca5a5}.tag.ok{background:#123a24;color:#86efac}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.grid label{font-size:12px;color:var(--muted)}
-.rota{font:18px "Archivo Black",sans-serif;color:var(--ink);background:var(--navy);border:1px solid var(--blue);border-radius:10px;padding:10px 14px;margin:8px 0}
-ul.mod{margin:0;padding-left:18px}ul.mod li{margin:3px 0}ul.mod li.off{color:var(--muted);text-decoration:line-through}
-.kv{display:grid;grid-template-columns:200px 1fr;gap:4px 12px;font-size:14px}.kv b{color:var(--soft);font-weight:600}
-#login{text-align:center;padding:60px 20px}.hide{display:none!important}
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><img src="../logo.png" alt="ETHOS"><h1>ETHOS · AVALIAÇÃO</h1><span class="sp"></span><span id="who" class="muted"></span><button id="sair" class="sec hide">Sair</button></header>
+<header><a href="../"><img src="../logo.png" alt="ETHOS"></a><h1>ETHOS · AVALIAÇÃO</h1><span class="sp"></span><span id="who" class="muted"></span><button id="sair" class="sec hide">Sair</button></header>
 <main>
   <section id="login" class="card">
     <h2>Área do avaliador</h2>
-    <p class="muted">Acesso restrito ao professor. Nenhum dado fica neste site: tudo é lido da planilha Google do professor depois do login.</p>
+    <p class="muted">Acesso restrito ao professor. Nenhum dado fica neste site: os cadastros vêm da planilha do Tally e as avaliações são salvas no Google Drive do professor.</p>
     <button id="entrar">Entrar com Google</button>
     <p id="erro" class="muted"></p>
   </section>
@@ -51,141 +32,100 @@ ul.mod{margin:0;padding-left:18px}ul.mod li{margin:3px 0}ul.mod li.off{color:var
       <h2 id="fNome"></h2>
       <div id="fDados" class="kv"></div>
       <div id="fAlertas" style="margin-top:10px"></div>
+      <div id="historico" style="margin-top:12px"></div>
     </div>
+
     <div class="card">
-      <h2>Página 1 · Medidas e rota</h2>
+      <h2>1 · Medidas e rota</h2>
       <div class="grid">
-        <div><label>Data da avaliação</label><input type="date" id="dAval"></div>
-        <div><label>Massa corporal (kg)</label><input type="number" step="0.1" min="10" max="300" id="peso"></div>
-        <div><label>Estatura (cm)</label><input type="number" step="0.1" min="80" max="230" id="altura"></div>
+        <div><label>Data da avaliação</label><input type="date" id="dAval" data-k="data"></div>
+        <div><label>Massa corporal (kg)</label><input type="number" step="0.1" id="peso" data-k="peso" data-min="15" data-max="250"></div>
+        <div><label>Estatura (cm)</label><input type="number" step="0.1" id="altura" data-k="estatura" data-min="100" data-max="220"></div>
+        <div id="cicloBox"><label>Dia do ciclo menstrual</label><input type="number" data-k="dia_ciclo" data-min="1" data-max="60"></div>
       </div>
       <div id="resultado" style="margin-top:12px"></div>
     </div>
+
     <div class="card">
       <h2>Prévia do protocolo</h2>
       <div id="previa"></div>
-      <p class="muted">Versão de prévia (Etapa 2). Os módulos de coleta e os laudos entram nas próximas etapas. Nada digitado aqui é salvo ainda.</p>
+    </div>
+
+    <div id="modulos">
+      <div class="card" data-mod="pa">
+        <h2>2 · Pressão arterial e FC de repouso</h2>
+        <p class="muted">Sentado, após 5 min de repouso; 2 medidas com 1 min de intervalo.</p>
+        <div class="grid">
+          <div><label>1ª PAS (mmHg)</label><input type="number" data-k="pas1" data-min="70" data-max="250"></div>
+          <div><label>1ª PAD (mmHg)</label><input type="number" data-k="pad1" data-min="40" data-max="150"></div>
+          <div><label>2ª PAS (mmHg)</label><input type="number" data-k="pas2" data-min="70" data-max="250"></div>
+          <div><label>2ª PAD (mmHg)</label><input type="number" data-k="pad2" data-min="40" data-max="150"></div>
+          <div><label>1ª FC (bpm)</label><input type="number" data-k="fc1" data-min="30" data-max="200"></div>
+          <div><label>2ª FC (bpm)</label><input type="number" data-k="fc2" data-min="30" data-max="200"></div>
+          <div><label>SpO₂ (%) opcional</label><input type="number" data-k="spo2" data-min="70" data-max="100"></div>
+        </div>
+        <div class="out" id="oPA"></div>
+      </div>
+
+      <div class="card" data-mod="bia">
+        <h2>3 · Bioimpedância (digitar do laudo do aparelho)</h2>
+        <div class="grid">
+          <div><label>Altura digitada no aparelho (cm)</label><input type="number" step="0.1" data-k="bia_altura" data-min="100" data-max="220"></div>
+          <div><label>% de gordura</label><input type="number" step="0.1" data-k="bia_gordura" data-min="2" data-max="70"></div>
+          <div><label>Massa gorda (kg)</label><input type="number" step="0.1" data-k="bia_mg" data-min="1" data-max="150"></div>
+          <div><label>Massa livre de gordura (kg)</label><input type="number" step="0.1" data-k="bia_mlg" data-min="10" data-max="150"></div>
+          <div><label>Massa muscular esquelética (kg)</label><input type="number" step="0.1" data-k="bia_mme" data-min="5" data-max="90"></div>
+          <div><label>Água corporal total (L)</label><input type="number" step="0.1" data-k="bia_act" data-min="10" data-max="90"></div>
+          <div><label>Ângulo de fase (°)</label><input type="number" step="0.1" data-k="bia_af" data-min="2" data-max="12"></div>
+          <div><label>Gordura visceral (nível)</label><input type="number" step="1" data-k="bia_visceral" data-min="1" data-max="40"></div>
+          <div><label>Condições pré-teste cumpridas?</label><select data-k="bia_condicoes"><option value=""></option><option>Sim</option><option>Não</option></select></div>
+        </div>
+        <div class="out" id="oBIA"></div>
+      </div>
+
+      <div class="card" data-mod="per">
+        <h2>4 · Perímetros (cm)</h2>
+        <p class="muted">Fita inelástica. Cintura no ponto médio entre a última costela e a crista ilíaca.</p>
+        <div class="grid" id="gPer"></div>
+        <div class="out" id="oPer"></div>
+      </div>
+
+      <div class="card" data-mod="dob">
+        <h2>5 · Dobras cutâneas (mm)</h2>
+        <p class="muted" id="dobInfo"></p>
+        <div id="gDob"></div>
+        <div class="out" id="oDob"></div>
+      </div>
+
+      <div class="card" data-mod="pre">
+        <h2>6 · Preensão manual (kgf)</h2>
+        <p class="muted">Sentado, ombro aduzido, cotovelo a 90°, punho neutro; 3 tentativas por mão, alternando, 1 min entre elas.</p>
+        <div class="grid">
+          <div><label>Mão dominante</label><select data-k="dominante"><option value=""></option><option>Direita</option><option>Esquerda</option></select></div>
+          <div><label>Direita 1</label><input type="number" step="0.1" data-k="preD1" data-min="2" data-max="90"></div>
+          <div><label>Direita 2</label><input type="number" step="0.1" data-k="preD2" data-min="2" data-max="90"></div>
+          <div><label>Direita 3</label><input type="number" step="0.1" data-k="preD3" data-min="2" data-max="90"></div>
+          <div><label>Esquerda 1</label><input type="number" step="0.1" data-k="preE1" data-min="2" data-max="90"></div>
+          <div><label>Esquerda 2</label><input type="number" step="0.1" data-k="preE2" data-min="2" data-max="90"></div>
+          <div><label>Esquerda 3</label><input type="number" step="0.1" data-k="preE3" data-min="2" data-max="90"></div>
+        </div>
+        <div class="out" id="oPre"></div>
+      </div>
+
+      <div class="card">
+        <h2>7 · Observações do avaliador</h2>
+        <textarea data-k="obs" rows="4" placeholder="Achados, condições do dia, o que conferir na próxima avaliação"></textarea>
+        <p class="muted">Postural, força e VO2 entram nas próximas etapas do sistema.</p>
+      </div>
+
+      <div class="card">
+        <div id="pendencias"></div>
+        <button id="salvar">Salvar avaliação no Google Drive</button>
+        <span id="status" class="muted" style="margin-left:10px"></span>
+      </div>
     </div>
   </section>
 </main>
-<script>
-// Configuração pública (não são segredos): ID do cliente OAuth e ID da planilha do Tally RW5PWv.
-const CLIENT_ID='785053273037-j0hkjcifpdgm880e6dnb0g6ri9jino0v.apps.googleusercontent.com';
-const PLANILHA='1R5EFPzptpsArjxQaZcHqi_YNafY7bj02vFpIC_6bv6A';
-const ABA='Página1';
-const SCOPES='https://www.googleapis.com/auth/spreadsheets.readonly';
-let token=null, linhas=[], cab=[], LMS=null, atual=null;
-const $=id=>document.getElementById(id);
-
-fetch('dados/oms2007_lms.json').then(r=>r.json()).then(j=>LMS=j);
-
-let tc;
-function initGIS(){
-  if(!window.google||!google.accounts){return setTimeout(initGIS,200)}
-  tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPES,callback:r=>{
-    if(r.error){$('erro').textContent='Não foi possível entrar: '+r.error;return}
-    token=r.access_token;carregar();}});
-}
-initGIS();
-$('entrar').onclick=()=>tc&&tc.requestAccessToken({prompt:''});
-$('sair').onclick=()=>{if(token)google.accounts.oauth2.revoke(token);token=null;linhas=[];location.reload()};
-
-async function carregar(){
-  const url=`https://sheets.googleapis.com/v4/spreadsheets/${PLANILHA}/values/${encodeURIComponent(ABA)}?valueRenderOption=FORMATTED_VALUE`;
-  const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
-  if(!r.ok){$('erro').textContent='Sem acesso à planilha ('+r.status+'). Entre com a conta dona da planilha.';return}
-  const j=await r.json();cab=(j.values||[])[0]||[];
-  linhas=(j.values||[]).slice(1).map(v=>Object.fromEntries(cab.map((c,i)=>[c,(v[i]||'').trim()]))).filter(a=>a['Nome completo']);
-  linhas.sort((a,b)=>(b['Submitted at']||'').localeCompare(a['Submitted at']||''));
-  $('login').classList.add('hide');$('lista').classList.remove('hide');$('sair').classList.remove('hide');
-  $('who').textContent=linhas.length+' inscrições';renderLista();
-}
-const C=(a,k)=>a[k]||'';
-function parseData(s){if(!s)return null;let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);
-  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],m[2]-1,+m[1]);return null}
-function idade(nasc,ref){if(!nasc||!ref)return null;let anos=ref.getFullYear()-nasc.getFullYear(),meses=ref.getMonth()-nasc.getMonth();
-  if(ref.getDate()<nasc.getDate())meses--;if(meses<0){anos--;meses+=12}return{anos,meses,totalMeses:anos*12+meses}}
-function sexo(a){const s=C(a,'Sexo').toLowerCase();return s.startsWith('m')?'masculino':s.startsWith('f')?'feminino':null}
-function faixa(anos){if(anos==null)return null;if(anos<5)return'FORA (menor de 5)';if(anos<=9)return'CRIANÇA';if(anos<=19)return'ADOLESCENTE';if(anos<=59)return'ADULTO';return'IDOSO'}
-function alertas(a){const out=[];
-  for(let i=1;i<=7;i++){const k=cab.find(c=>c.startsWith(i+'. '));if(k&&/^sim/i.test(C(a,k)))out.push(['bad','PAR-Q+ '+i+': sim'])}
-  if(/^sim/i.test(C(a,'Está grávida ou teve bebê nos últimos 12 meses?')))out.push(['bad','Gestação/pós-parto']);
-  const doen=C(a,'Doenças diagnosticadas');if(doen&&!/nenhuma/i.test(doen))out.push(['warn','Doenças: '+doen]);
-  const les=C(a,'Lesões ou dores atuais');if(les&&!/^(não|nao|nenhum|nenhuma)/i.test(les))out.push(['warn','Lesão/dor: '+les]);
-  const rem=C(a,'Remédios e suplementos de uso contínuo');if(rem&&!/^(não|nao|nenhum|nenhuma)/i.test(rem))out.push(['warn','Uso contínuo: '+rem]);
-  return out}
-function especial(a){return alertas(a).some(x=>x[0]==='bad')}
-
-function renderLista(){const q=$('busca').value.toLowerCase();
-  $('alunos').innerHTML=linhas.filter(a=>C(a,'Nome completo').toLowerCase().includes(q)).map((a,i)=>{
-    const id=idade(parseData(C(a,'Data de nascimento')),new Date());const f=id?faixa(id.anos):'?';
-    return `<div class="row" data-i="${linhas.indexOf(a)}"><span class="nm">${esc(C(a,'Nome completo'))}</span>
-    <span class="tag">${f}${id?' · '+id.anos+' a':''}</span><span class="tag">${esc(C(a,'Sexo'))}</span>
-    ${especial(a)?'<span class="tag bad">condição especial</span>':''}<span class="muted">${esc(C(a,'Submitted at').slice(0,10))}</span></div>`}).join('')||'<p class="muted">Nenhuma inscrição.</p>';
-  document.querySelectorAll('.row').forEach(r=>r.onclick=()=>abrir(linhas[+r.dataset.i]))}
-$('busca').oninput=renderLista;
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-
-function abrir(a){atual=a;$('lista').classList.add('hide');$('ficha').classList.remove('hide');window.scrollTo(0,0);
-  $('fNome').textContent=C(a,'Nome completo');
-  const campos=[['Nascimento','Data de nascimento'],['Sexo','Sexo'],['Menor de 18','Você tem menos de 18 anos?'],['Responsável','Nome completo do responsável'],
-    ['Plano','Qual plano você quer contratar?'],['Avaliação','Como vai ser a sua avaliação?'],['Pacote','Avaliação física'],['Treina hoje','Você treina hoje?'],
-    ['Objetivo principal','Objetivo principal'],['Objetivo secundário','Objetivo secundário'],['Menstrua','Você menstrua?'],['Última menstruação','Data da última menstruação']];
-  $('fDados').innerHTML=campos.filter(([l,k])=>C(a,k)).map(([l,k])=>`<b>${l}</b><span>${esc(C(a,k))}</span>`).join('');
-  const al=alertas(a);$('fAlertas').innerHTML=al.length?al.map(([t,x])=>`<span class="tag ${t}">${esc(x)}</span>`).join(''):'<span class="tag ok">Sem alertas no PAR-Q+ e na anamnese</span>';
-  $('dAval').valueAsDate=new Date();$('peso').value='';$('altura').value='';calcular()}
-$('voltar').onclick=()=>{$('ficha').classList.add('hide');$('lista').classList.remove('hide')};
-['dAval','peso','altura'].forEach(id=>$(id).oninput=calcular);
-
-function lmsVal(L,M,S,z){return L===0?M*Math.exp(S*z):M*Math.pow(1+L*S*z,1/L)}
-function zLMS(y,L,M,S,ajusta){let z=L===0?Math.log(y/M)/S:(Math.pow(y/M,L)-1)/(L*S);
-  if(ajusta&&z>3){const s3=lmsVal(L,M,S,3),d=s3-lmsVal(L,M,S,2);z=3+(y-s3)/d}
-  if(ajusta&&z<-3){const s3=lmsVal(L,M,S,-3),d=lmsVal(L,M,S,-2)-s3;z=-3+(y-s3)/d}return z}
-function classZ(z){if(z<-3)return'MAGREZA ACENTUADA';if(z<-2)return'MAGREZA';if(z<=1)return'EUTROFIA';if(z<=2)return'SOBREPESO';if(z<=3)return'OBESIDADE';return'OBESIDADE GRAVE'}
-function classAdulto(imc){if(imc<18.5)return'BAIXO PESO';if(imc<25)return'EUTROFIA';if(imc<30)return'SOBREPESO';if(imc<35)return'OBESIDADE I';if(imc<40)return'OBESIDADE II';return'OBESIDADE III'}
-
-function calcular(){const a=atual;if(!a)return;
-  const ref=$('dAval').valueAsDate?new Date($('dAval').value+'T12:00'):new Date();
-  const id=idade(parseData(C(a,'Data de nascimento')),ref),sx=sexo(a),f=id?faixa(id.anos):null;
-  const p=parseFloat($('peso').value),h=parseFloat($('altura').value);
-  let res=`<div class="kv"><b>Idade na avaliação</b><span>${id?id.anos+' anos e '+id.meses+' meses':'data de nascimento ausente'}</span><b>Faixa (OMS)</b><span>${f||'?'}</span></div>`;
-  let estado=null,z=null,zE=null,obes=false,imc=null;
-  if(p>0&&h>0){imc=p/Math.pow(h/100,2);res+=`<div class="kv"><b>IMC</b><span>${imc.toFixed(1)} kg/m²</span>`;
-    if((f==='CRIANÇA'||f==='ADOLESCENTE')&&LMS&&sx){const mo=Math.min(228,Math.max(61,id.totalMeses));
-      const [L,M,S]=LMS.imc_idade[sx][mo];z=zLMS(imc,L,M,S,true);estado=classZ(z);obes=z>2;
-      const [L2,M2,S2]=LMS.estatura_idade[sx][mo];zE=zLMS(h,L2,M2,S2,false);
-      res+=`<b>Escore-z IMC/idade</b><span>${z.toFixed(2)} → ${estado}</span><b>Escore-z estatura/idade</b><span>${zE.toFixed(2)}${zE<-2?' → BAIXA ESTATURA':''}</span>`}
-    else if(f==='ADULTO'){estado=classAdulto(imc);obes=imc>=35;res+=`<b>Classificação (OMS)</b><span>${estado}</span>`}
-    else if(f==='IDOSO'){estado='IMC DE IDOSO (corte em definição na Etapa 1)';res+=`<b>Classificação</b><span>${estado}</span>`}
-    res+='</div>';
-    if(p<20||p>250||h<100||h>220)res+='<span class="tag warn">Confira peso/estatura: valor fora da faixa esperada</span>'}
-  const esp=especial(a);
-  res+=`<div class="rota">${[f,(sx||'SEXO?').toUpperCase(),estado||'AGUARDANDO MEDIDAS'].join(' • ')}${esp?' • CONDIÇÃO ESPECIAL':''}</div>`;
-  $('resultado').innerHTML=res;$('previa').innerHTML=previa(f,sx,id,obes,esp,a)}
-
-function previa(f,sx,id,obes,esp,a){if(!f)return'<p class="muted">Sem data de nascimento.</p>';
-  const menor=id&&id.anos<18, jovem=f==='CRIANÇA'||f==='ADOLESCENTE', menstrua=/^sim/i.test(C(a,'Você menstrua?'));
-  const treina=/^sim/i.test(C(a,'Você treina hoje?'));
-  const m=[];const add=(t,on=true,obs='')=>m.push(`<li class="${on?'':'off'}">${t}${obs?' <span class="muted">('+obs+')</span>':''}</li>`);
-  add('Conferência da anamnese e do PAR-Q+'+(menor?' com o responsável':''));
-  add('PA e FC de repouso (2 medidas, média)',true,jovem?'classificação pediátrica':'');
-  add('Bioimpedância (antes de esforço)'+(menstrua?' · anotar o dia do ciclo':''));
-  add('Massa corporal e estatura',true,jovem?'IMC/idade e estatura/idade OMS 2007':'');
-  add('Perímetros (D/E)'+(obes?' + relação cintura/quadril e cintura/estatura':''));
-  if(jovem)add('Dobras cutâneas · Slaughter (tríceps + panturrilha/subescapular)',!obes,obes?'obesidade: sem dobras':'');
-  else if(f==='ADULTO')add('Dobras cutâneas · Jackson & Pollock 7 dobras, equação '+(sx||'do sexo'),!obes,obes?'IMC ≥ 35: sem dobras':'');
-  else add('Dobras cutâneas · equação para idoso',true,'equação em definição na Etapa 1');
-  add('Fotos posturais · 5 padrão');
-  add('Ficha postural + Thomas, Ober, Trendelenburg, posteriores'+(menor?' + Adams (sempre em menores)':''));
-  add('Dinamometria de preensão manual (3 por mão)');
-  if(jovem)add('Força: sem 1RM · familiarização, PSE OMNI e RIR');
-  else if(f==='IDOSO')add('Força: estimativa por repetições + testes funcionais e risco de queda');
-  else add('Força: '+(treina?'1RM ou RM até 10 em 2–4 exercícios':'iniciante, sem 1RM · familiarização e PSE'),!esp,esp?'bloqueado até a liberação médica':'');
-  add('VO2 em esteira/bicicleta com cinta cardíaca',!esp,esp?'bloqueado até a liberação médica':'só se o objetivo pedir');
-  if(jovem)add('Maturação (menarca, estirão) e rotina (escola, telas)');
-  if(menor)add('Termo do responsável');
-  if(esp)add('<b>Liberação médica</b> antes dos testes de esforço e de força máxima');
-  return '<ul class="mod">'+m.join('')+'</ul>'}
-</script>
+<script src="app.js"></script>
 </body>
 </html>
