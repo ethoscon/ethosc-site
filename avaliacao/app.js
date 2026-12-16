@@ -267,7 +267,9 @@ function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
     if(uni&&d!=null&&e!=null){const pc=Math.abs(d-e)/Math.max(d,e)*100,ma=d>e?'D':e>d?'E':'=';r.push(`assimetria ${r1(pc)}%${ma!=='='?' (maior '+ma+')':''} `+(pc>10?'<span class="tag bad">assimetria</span>':pc>5?'<span class="tag warn">atenção</span>':'<span class="tag ok">simétrico</span>'));
       if(pc>10)A.push(`Força ${l}: assimetria D/E de ${r1(pc)}%`)}
     if(bi!=null){ftot+=bi;r.push('cargas de referência 60/70/80/90%: '+[.6,.7,.8,.9].map(x=>r1(bi*x)).join(' / ')+' kg')}
+    else if(uni&&d!=null&&e!=null)r.push('cargas de referência 60/70/80/90%: D '+[.6,.7,.8,.9].map(x=>r1(d*x)).join(' / ')+' · E '+[.6,.7,.8,.9].map(x=>r1(e*x)).join(' / ')+' kg');
     const ae=antF['fo_'+k+'_elo'];if(el&&ae&&String(ae)!==String(el)){r.push(`<span class="tag bad">elo diferente da avaliação anterior (${esc(ae)})</span>`);A.push(`Força ${l}: elo ${el} diferente do anterior (${ae}); resultados não comparáveis`)}
+    for(const [v,sd] of [[d,'D'],[e,'E']]){const av=num(antF['fo_'+k+'_'+sd.toLowerCase()]);if(v!=null&&av)r.push(`${sd} ${v>=av?'+':''}${r1((v-av)/av*100)}% vs anterior`)}
     const ab=num(antF['fo_'+k+'_bi']);if(bi!=null&&ab)r.push(`${bi>=ab?'+':''}${r1((bi-ab)/ab*100)}% vs anterior`);
     if((d!=null||e!=null||bi!=null)&&!el)P.push(`Força ${l}: anotar o elo da corrente`);
     $('fo_'+k+'_r').innerHTML=r.join('<br>');if(d!=null||e!=null||bi!=null)calc.forca.push({teste:l,elo:el,d,e,bi})}
