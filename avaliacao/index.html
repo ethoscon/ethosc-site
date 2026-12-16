@@ -27,7 +27,7 @@
   </section>
 
   <section id="ficha" class="hide">
-    <button class="sec" id="voltar">← Voltar à lista</button>
+    <div class="topo"><button class="sec" id="voltar">← Voltar à lista</button><button class="sec" id="btnAnalises">Análises</button></div>
     <div class="card" style="margin-top:12px">
       <h2 id="fNome"></h2>
       <div id="fAlertas" style="margin-top:10px"></div>
@@ -35,6 +35,7 @@
       <p id="status" class="muted" style="margin:10px 0 0"></p>
     </div>
 
+    <div class="card hide" id="analises"><h2>Análises · evolução em todos os instrumentos</h2><p class="muted">Cada gráfico mostra as avaliações em ordem (Nº 1, 2, 3…); D/E aparecem como duas linhas (azul = D, laranja = E). Valores iniciais, atuais e a diferença embaixo de cada gráfico.</p><div id="anaCorpo"></div></div>
     <nav id="abas"></nav>
 
     <div class="card aba" data-aba="ana" data-nome="1 · Anamnese">
@@ -218,6 +219,7 @@
       <div class="aba" data-aba="fim" data-nome="12 · Meta / Recomendações">
       <div class="card">
         <h2>12 · Meta e recomendações</h2>
+        <p class="muted">A meta mensurável, o encaminhamento e as recomendações vêm pré-preenchidos a partir do que foi lançado nas outras abas. Confira, edite o que quiser e conclua. <button type="button" class="sec" id="btnSugestao">Refazer a sugestão com os dados atuais</button></p>
         <div class="grid">
           <div style="grid-column:span 2"><label>Meta principal</label><input data-k="meta"></div>
           <div><label>Meta mensurável (ex.: −3 kg de gordura)</label><input data-k="meta_num"></div>
@@ -225,7 +227,7 @@
           <div><label>Encaminhamento</label><select data-k="encaminhamento"><option value=""></option><option>Nenhum</option><option>Médico</option><option>Nutricionista</option><option>Fisioterapeuta</option><option>Outro</option></select></div>
         </div>
         <label class="muted" style="display:block;margin-top:10px">Recomendações ao aluno (entram na devolutiva)</label>
-        <textarea data-k="recomendacoes" rows="4" placeholder="Prioridades do treino, cuidados, hábitos"></textarea>
+        <textarea data-k="recomendacoes" rows="12" placeholder="Prioridades do treino, cuidados, hábitos"></textarea>
       </div>
       <div class="card">
         <h2>Observações do avaliador</h2>
