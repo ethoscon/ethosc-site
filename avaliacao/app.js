@@ -260,7 +260,7 @@ function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
   if(menor&&(!f0.adams||f0.adams==='Não aplicado'))P.push('Postura: teste de Adams (obrigatório em menores)');
   if(/^Positivo/.test(f0.adams||''))A.push('Adams positivo: suspeita de escoliose, encaminhar para avaliação médica');
   // Força isométrica (célula de carga) — em implantação, sem pendências
-  const FO=[['ext','Extensão de joelho',1],['flex','Flexão de joelho',1],['tri','Tríceps',1],['bic','Bíceps',1],['elev','Elevação lateral',1],['sumo','Levantamento sumô',0]];
+  const FO=[['ext','Extensão de joelho',1],['flex','Flexão de joelho',1],['quad','Extensão de quadril',1],['tri','Tríceps',1],['bic','Bíceps',1],['elev','Elevação lateral',1],['sumo','Levantamento sumô',0]];
   const antF=(historico.filter(x=>x.submission===C(a,'Submission ID')&&x.id!==idAv&&x.status!=='em andamento').slice(-1)[0]||{}).campos||{};
   calc.forca=[];let ftot=0;
   for(const [k,l,uni] of FO){const el=f0['fo_'+k+'_elo'],d=num(f0['fo_'+k+'_d']),e=num(f0['fo_'+k+'_e']),bi=num(f0['fo_'+k+'_bi']);const r=[];
