@@ -182,9 +182,45 @@
         <textarea data-k="post_obs" rows="2"></textarea>
       </div>
 
-      <div class="aba" data-aba="fim" data-nome="10 · Meta / Recomendações">
+      <div class="card aba" data-aba="forca" data-nome="10 · Força (célula de carga)">
+        <h2>10 · Força isométrica máxima (célula de carga)</h2>
+        <p><span class="tag warn">Em implantação</span> <span class="muted">Opcional: não gera pendência até a célula de carga entrar em uso.</span></p>
+        <p class="muted">Célula presa entre o equipamento e um ponto fixo; o aluno faz força máxima por 3–5 s; anotar o maior valor de 2–3 tentativas (kg). O <b>elo</b> é o da corrente onde a célula foi presa: na reavaliação, use o mesmo elo, a mesma posição e o mesmo equipamento.</p>
+        <div class="grid"><div><label>Estado emocional</label><select data-k="fo_emocional"><option value=""></option><option>Bom</option><option>Regular</option><option>Ruim</option></select></div><div><label>Sono da noite anterior</label><select data-k="fo_sono"><option value=""></option><option>Bom</option><option>Regular</option><option>Ruim</option></select></div><div><label>Alimentação nas últimas 24 h</label><select data-k="fo_alim"><option value=""></option><option>Bom</option><option>Regular</option><option>Ruim</option></select></div>
+          <div><label>Equipamento / observação de posição</label><input data-k="fo_equip" placeholder="ex.: extensora anilhada da academia X, encosto no furo 3"></div></div>
+        <table class="t tt" style="margin-top:12px">
+          <tr><th>Teste</th><th>Elo nº</th><th>Direito (kg)</th><th>Esquerdo (kg)</th><th>Bilateral (kg)</th><th>Resultado</th></tr>
+          <tr><td>Extensão de joelho (cadeira extensora)</td><td><input type="number" step="1" data-k="fo_ext_elo" data-min="1" data-max="200"></td>
+            <td><input type="number" step="0.1" data-k="fo_ext_d" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_ext_e" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_ext_bi" data-min="0" data-max="400"></td><td id="fo_ext_r"></td></tr>
+<tr><td>Flexão de joelho (mesa/cadeira flexora)</td><td><input type="number" step="1" data-k="fo_flex_elo" data-min="1" data-max="200"></td>
+            <td><input type="number" step="0.1" data-k="fo_flex_d" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_flex_e" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_flex_bi" data-min="0" data-max="400"></td><td id="fo_flex_r"></td></tr>
+<tr><td>Tríceps (polia)</td><td><input type="number" step="1" data-k="fo_tri_elo" data-min="1" data-max="200"></td>
+            <td><input type="number" step="0.1" data-k="fo_tri_d" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_tri_e" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_tri_bi" data-min="0" data-max="400"></td><td id="fo_tri_r"></td></tr>
+<tr><td>Bíceps</td><td><input type="number" step="1" data-k="fo_bic_elo" data-min="1" data-max="200"></td>
+            <td><input type="number" step="0.1" data-k="fo_bic_d" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_bic_e" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_bic_bi" data-min="0" data-max="400"></td><td id="fo_bic_r"></td></tr>
+<tr><td>Elevação lateral de ombro</td><td><input type="number" step="1" data-k="fo_elev_elo" data-min="1" data-max="200"></td>
+            <td><input type="number" step="0.1" data-k="fo_elev_d" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_elev_e" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_elev_bi" data-min="0" data-max="400"></td><td id="fo_elev_r"></td></tr>
+<tr><td>Levantamento sumô (puxada vertical)</td><td><input type="number" step="1" data-k="fo_sumo_elo" data-min="1" data-max="200"></td>
+            <td>—</td><td>—</td><td><input type="number" step="0.1" data-k="fo_sumo_bi" data-min="0" data-max="400"></td><td id="fo_sumo_r"></td></tr>
+</table>
+        <div class="out" id="oForca"></div>
+      </div>
+
+      <div class="card aba" data-aba="vo2" data-nome="11 · VO2">
+        <h2>11 · VO2 máximo estimado (esteira)</h2>
+        <p><span class="tag warn">Em implantação</span> <span class="muted">Opcional. Bloqueado em condição especial sem liberação médica.</span></p>
+        <p class="muted">Esteira sem inclinação, começa a 4 km/h e sobe 1 km/h por minuto até a exaustão voluntária, com cinta cardíaca. Anote a velocidade do último estágio completo.</p>
+        <div class="grid">
+          <div><label>Último estágio completo (km/h)</label><input type="number" step="1" data-k="vo2_vel" data-min="4" data-max="15"></div>
+          <div><label>FC no fim do teste (bpm)</label><input type="number" data-k="vo2_fc" data-min="60" data-max="230"></div>
+          <div><label>Motivo da interrupção</label><select data-k="vo2_motivo"><option value=""></option><option>Exaustão voluntária</option><option>Sintoma (dor, tontura, falta de ar)</option><option>Decisão do avaliador</option></select></div>
+        </div>
+        <div class="out" id="oVO2"></div>
+      </div>
+
+      <div class="aba" data-aba="fim" data-nome="12 · Meta / Recomendações">
       <div class="card">
-        <h2>10 · Meta e recomendações</h2>
+        <h2>12 · Meta e recomendações</h2>
         <div class="grid">
           <div style="grid-column:span 2"><label>Meta principal</label><input data-k="meta"></div>
           <div><label>Meta mensurável (ex.: −3 kg de gordura)</label><input data-k="meta_num"></div>
