@@ -211,12 +211,14 @@
       <div class="card aba" data-aba="vo2" data-nome="11 · VO2">
         <h2>11 · VO2 máximo estimado (esteira)</h2>
         <p><span class="tag warn">Em implantação</span> <span class="muted">Opcional. Bloqueado em condição especial sem liberação médica.</span></p>
-        <p class="muted">Esteira sem inclinação, começa a 4 km/h e sobe 1 km/h por minuto até a exaustão voluntária, com cinta cardíaca. Anote a velocidade do último estágio completo.</p>
+        <p class="muted">Esteira sem inclinação, começa a 4 km/h e sobe 1 km/h por minuto até a exaustão voluntária, com cinta cardíaca (ex.: Polar H10) e app no celular. Anote a FC ao fim de cada minuto; o último estágio completo é calculado sozinho (ou digite abaixo).</p>
         <div class="grid">
-          <div><label>Último estágio completo (km/h)</label><input type="number" step="1" data-k="vo2_vel" data-min="4" data-max="15"></div>
+          <div><label>Último estágio completo (km/h) — se não usar a grade</label><input type="number" step="1" data-k="vo2_vel" data-min="4" data-max="15"></div>
           <div><label>FC no fim do teste (bpm)</label><input type="number" data-k="vo2_fc" data-min="60" data-max="230"></div>
           <div><label>Motivo da interrupção</label><select data-k="vo2_motivo"><option value=""></option><option>Exaustão voluntária</option><option>Sintoma (dor, tontura, falta de ar)</option><option>Decisão do avaliador</option></select></div>
         </div>
+        <h3>FC ao fim de cada estágio (1 min), da cinta cardíaca</h3>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(90px,1fr))"><div><label>4 km/h</label><input type="number" data-k="vo2_fc4" data-min="40" data-max="230" placeholder="FC"></div><div><label>5 km/h</label><input type="number" data-k="vo2_fc5" data-min="40" data-max="230" placeholder="FC"></div><div><label>6 km/h</label><input type="number" data-k="vo2_fc6" data-min="40" data-max="230" placeholder="FC"></div><div><label>7 km/h</label><input type="number" data-k="vo2_fc7" data-min="40" data-max="230" placeholder="FC"></div><div><label>8 km/h</label><input type="number" data-k="vo2_fc8" data-min="40" data-max="230" placeholder="FC"></div><div><label>9 km/h</label><input type="number" data-k="vo2_fc9" data-min="40" data-max="230" placeholder="FC"></div><div><label>10 km/h</label><input type="number" data-k="vo2_fc10" data-min="40" data-max="230" placeholder="FC"></div><div><label>11 km/h</label><input type="number" data-k="vo2_fc11" data-min="40" data-max="230" placeholder="FC"></div><div><label>12 km/h</label><input type="number" data-k="vo2_fc12" data-min="40" data-max="230" placeholder="FC"></div><div><label>13 km/h</label><input type="number" data-k="vo2_fc13" data-min="40" data-max="230" placeholder="FC"></div><div><label>14 km/h</label><input type="number" data-k="vo2_fc14" data-min="40" data-max="230" placeholder="FC"></div><div><label>15 km/h</label><input type="number" data-k="vo2_fc15" data-min="40" data-max="230" placeholder="FC"></div></div>
         <div class="out" id="oVO2"></div>
       </div>
 

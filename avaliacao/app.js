@@ -276,11 +276,16 @@ function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
   $('oForca').innerHTML=ftot?`Força total (bilateral): <b>${r1(ftot)} kg</b> <span class="muted">· as cargas de referência são % da força isométrica máxima, não do 1RM dinâmico: use como ponto de partida e ajuste por RIR/PSE.</span>`:'';
   // VO2 — em implantação
   const MET={4:2.7,5:3.2,6:4.2,7:5.4,8:7.1,9:8.6,10:10.1,11:10.9,12:12,13:12.9,14:13.8,15:14.6};o='';
-  const vv=num(f0.vo2_vel);calc.vo2=null;
+  const fcs=[];for(let v=4;v<=15;v++){const x=num(f0['vo2_fc'+v]);if(x!=null)fcs.push([v,x])}
+  const vv=fcs.length?fcs[fcs.length-1][0]:num(f0.vo2_vel);calc.vo2=null;calc.vo2_fcs=fcs;
+  for(let i=1;i<fcs.length;i++)if(fcs[i][0]!==fcs[i-1][0]+1){P.push('VO2: estágio sem FC anotada entre '+fcs[i-1][0]+' e '+fcs[i][0]+' km/h');break}
   if(esp&&(vv||f0.vo2_fc))P.push('VO2: condição especial, só com liberação médica');
   if(id){const fcm=208-0.7*id.anos;calc.fcmax=fcm;o+=`FC máxima prevista (Tanaka): <b>${Math.round(fcm)} bpm</b>`}
   if(vv&&MET[Math.round(vv)]){calc.vo2=MET[Math.round(vv)]*3.5;o+=` · VO2 máx. estimado: <b>${r1(calc.vo2)} ml/kg/min</b> (${r1(MET[Math.round(vv)])} METs)`;
     o+='<table class="t"><tr><th>Zona</th><th>Velocidade (km/h)</th><th>Uso</th></tr>'+[[.5,.6,'Leve: base aeróbia, recuperação'],[.6,.7,'Moderada: condicionamento geral'],[.7,.8,'Vigorosa: melhora do VO2'],[.8,.9,'Intensa: limiar, intervalados'],[.9,1,'Máxima: HIIT, avançados']].map(([a1,b1,t])=>`<tr><td>${a1*100}–${b1*100}%</td><td>${r1(vv*a1)} a ${r1(vv*b1)}</td><td>${t}</td></tr>`).join('')+'</table>';
+    const fcf=fcs.length?fcs[fcs.length-1][1]:null;
+    if(fcs.length&&calc.fcmax)o+=`<p class="muted">FC por estágio (% da FC máx. prevista): ${fcs.map(([v,x])=>v+' km/h '+x+' ('+Math.round(x/calc.fcmax*100)+'%)').join(' · ')}</p>`;
+    if(!f0.vo2_fc&&fcf)f0.vo2_fc=String(fcf);
     if(f0.vo2_fc&&calc.fcmax)o+=`<p class="muted">FC final = ${r1(num(f0.vo2_fc)/calc.fcmax*100)}% da FC máx. prevista${num(f0.vo2_fc)/calc.fcmax<0.85?' (abaixo de 85%: provável teste submáximo)':''}.</p>`}
   if(/^Sintoma/.test(f0.vo2_motivo||''))A.push('VO2 interrompido por sintoma: orientar avaliação médica');
   $('oVO2').innerHTML=o;
