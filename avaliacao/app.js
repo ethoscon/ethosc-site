@@ -91,23 +91,33 @@ async function abrir(a){atual=a;$('lista').classList.add('hide');$('ficha').clas
   const pq=cab.filter(c=>/^[1-7]\. /.test(c));$('fParq').innerHTML=pq.map(k=>`<b>${esc(k)}</b><span class="${/^sim/i.test(C(a,k))?'tag bad':''}">${esc(C(a,k)||'—')}</span>`).join('')||'<span class="muted">Sem PAR-Q+ no cadastro.</span>';
   $('fTudo').innerHTML=cab.filter(k=>C(a,k)).map(k=>`<b>${esc(k)}</b><span>${esc(C(a,k))}</span>`).join('');
   const al=alertas(a);$('fAlertas').innerHTML=al.length?al.map(([t,x])=>`<span class="tag ${t}">${esc(x)}</span>`).join(''):'<span class="tag ok">Sem alertas no PAR-Q+ e na anamnese</span>';
-  document.querySelectorAll('#ficha [data-k]').forEach(el=>{el.value='';el.classList.remove('bad','warn')});
-  $('dAval').value=new Date().toISOString().slice(0,10);
-  $('cicloBox').classList.toggle('hide',!/^sim/i.test(C(a,'Você menstrua?')));
-  $('status').textContent='';$('stFim').textContent='';$('salvar').disabled=false;
+  $('status').textContent='';$('stFim').textContent='';
   if(baseP){$('status').textContent='Buscando avaliação em andamento…';await baseP}
   const sub=C(a,'Submission ID'),and=historico.filter(h=>h.submission===sub&&h.status==='em andamento').slice(-1)[0];
   let r=null;try{r=JSON.parse(localStorage.getItem(chaveRasc(a))||'null')}catch(e){}
+  if(r&&(!and||r._id===and.id)&&!historico.some(h=>h.id===r._id&&h.status==='concluída'))carregarAv({id:r._id||null,campos:r},'Rascunho recuperado deste aparelho.');
+  else if(and)carregarAv(and,'Avaliação em andamento recuperada do Drive (salva em '+String(and.registrado||'').slice(0,16).replace('T',' ')+').');
+  else carregarAv(null,'')}
+// Carrega uma avaliação (do histórico, do rascunho) ou começa uma nova (h=null)
+function carregarAv(h,msg){const a=atual,sub=C(a,'Submission ID');modoAnalise(false);
+  document.querySelectorAll('#ficha [data-k]').forEach(el=>{el.value='';el.classList.remove('bad','warn')});
+  $('dAval').value=new Date().toISOString().slice(0,10);$('perfil').value='1';
+  $('cicloBox').classList.toggle('hide',!/^sim/i.test(C(a,'Você menstrua?')));
+  $('stFim').textContent='';$('salvar').disabled=false;
   calcular(); // monta a grade de dobras da faixa do aluno antes de preencher
-  if(r&&(!and||r._id===and.id)){preencher(r);idAv=r._id||null;$('status').textContent='Rascunho recuperado deste aparelho.'}
-  else if(and){preencher(and.campos||{});idAv=and.id;$('status').textContent='Avaliação em andamento recuperada do Drive (salva em '+String(and.registrado||'').slice(0,16).replace('T',' ')+').'}
-  else{idAv=null;$('status').textContent=''}
-  if(!idAv)idAv=sub+'-'+new Date().toISOString().slice(0,16);
+  if(h){preencher(h.campos||{});if(!$('perfil').value)$('perfil').value='1';idAv=h.id}else idAv=null;
+  if(!idAv)idAv=sub+'-'+new Date().toISOString().slice(0,19);
+  const salva=h&&historico.some(x=>x.id===h.id);
   document.querySelectorAll('#abas button').forEach(b=>{b.classList.remove('sujo','ok');const p=document.querySelector(`.aba[data-aba="${b.dataset.aba}"]`);
-    if(and&&[...p.querySelectorAll('[data-k]')].some(el=>el.value&&el.dataset.k!=='data'))b.classList.add('ok')});
+    if(salva&&[...p.querySelectorAll('[data-k]')].some(el=>el.value&&el.dataset.k!=='data'&&el.dataset.k!=='perfil'))b.classList.add('ok')});
   const fm=document.querySelector('[data-k="meta"]');if(!fm.value)fm.value=C(a,'Objetivo principal');
   const fr=document.querySelector('[data-k="reavaliacao"]');if(!fr.value){const d=new Date($('dAval').value+'T12:00');d.setDate(d.getDate()+84);fr.value=d.toISOString().slice(0,10)}
-  irAba('ana');renderHistorico();calcular()}
+  irAba('ana');calcular();renderHistorico();
+  const x=historico.find(y=>y.id===idAv);
+  $('status').innerHTML=(x?`<b>Editando a avaliação Nº ${numAv(x)} de ${dBR(x.data)} (${x.status}).</b> Ao salvar, a mesma linha da planilha é atualizada. `:'<b>Nova avaliação.</b> ')+esc(msg||'')}
+const dBR=d=>String(d||'').split('-').reverse().join('/');
+function avsAluno(){return historico.filter(h=>h.submission===C(atual,'Submission ID')).sort((x,y)=>String(x.data).localeCompare(String(y.data))||String(x.id).localeCompare(String(y.id)))}
+function numAv(h){return avsAluno().findIndex(x=>x.id===h.id)+1}
 $('voltar').onclick=()=>{$('ficha').classList.add('hide');$('lista').classList.remove('hide');renderLista()};
 document.addEventListener('input',e=>{if(!atual||!e.target.dataset||!e.target.dataset.k)return;
   localStorage.setItem(chaveRasc(atual),JSON.stringify(Object.assign(campos(),{_id:idAv})));calcular();
@@ -116,7 +126,7 @@ document.addEventListener('input',e=>{if(!atual||!e.target.dataset||!e.target.da
 // ---------- Abas: cada protocolo numa aba, com Salvar ----------
 const ABAS=[...document.querySelectorAll('.aba')];
 $('abas').innerHTML=ABAS.map(p=>`<button type="button" data-aba="${p.dataset.aba}">${p.dataset.nome}</button>`).join('');
-function irAba(k){ABAS.forEach(p=>p.classList.toggle('on',p.dataset.aba===k));document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('on',b.dataset.aba===k));const bt=document.querySelector(`#abas button[data-aba="${k}"]`);if(bt)bt.scrollIntoView({inline:'nearest',block:'nearest'});
+function irAba(k){if(k==='fim'&&atual&&!document.querySelector('[data-k="recomendacoes"]').value.trim())sugerir();ABAS.forEach(p=>p.classList.toggle('on',p.dataset.aba===k));document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('on',b.dataset.aba===k));const bt=document.querySelector(`#abas button[data-aba="${k}"]`);if(bt)bt.scrollIntoView({inline:'nearest',block:'nearest'});
   const t=$('abas').getBoundingClientRect().top+window.scrollY-70;if(window.scrollY>t)window.scrollTo(0,t)}
 document.querySelectorAll('#abas button').forEach(b=>b.onclick=()=>irAba(b.dataset.aba));
 ABAS.forEach((p,i)=>{if(p.dataset.aba==='fim')return;const d=document.createElement('div');d.className='acoes';
@@ -381,22 +391,86 @@ async function base(){
   historico=(v.values||[]).slice(1).map(r=>{let d={};try{d=JSON.parse(r[33]||'{}')}catch(e){}return Object.assign(d,{submission:r[2],id:r[0],registrado:r[1],status:r[35]||'concluída'})});
   renderLista();if(atual)renderHistorico();
 }
-function renderHistorico(){const hs=historico.filter(h=>h.submission===C(atual,'Submission ID')&&h.status!=='em andamento').sort((x,y)=>String(x.data).localeCompare(String(y.data)));
+function renderHistorico(){const hs=avsAluno();
   if(!hs.length){$('historico').innerHTML='<span class="muted">Primeira avaliação deste aluno no sistema.</span>';return}
-  const L=[['Nº','n'],['Data','data'],['Peso','peso'],['Estatura','estatura'],['IMC','imc',r1],['z IMC','z_imc',r2],['% gord. dobras','gordura',r1],['% gord. BIA','bia_gordura'],['Cintura','per_cintura'],['PA','pa'],['Preensão D/E','pre']];
-  const lin=(h,i)=>Object.assign({},h.campos||{},h.calc||{},{n:i+1,data:String(h.data||'').split('-').reverse().join('/'),pa:h.calc&&h.calc.pas?Math.round(h.calc.pas)+'/'+Math.round(h.calc.pad):'',pre:h.calc&&h.calc.preD?r1(h.calc.preD)+'/'+r1(h.calc.preE):''});
-  let html='<b>Avaliações anteriores</b><table class="h"><tr>'+L.map(x=>`<th>${x[0]}</th>`).join('')+'</tr>'+
-    hs.map((h,i)=>{const d=lin(h,i);return'<tr>'+L.map(([_,k,fm])=>{const v=fm?fm(num(d[k])):d[k];return`<td>${esc(v===''||v==null?'—':v)}</td>`}).join('')+'</tr>'}).join('')+'</table>';
-  if(hs.length>=2){const G=[['Peso (kg)',h=>num(h.peso)],['% gordura (dobras)',h=>h.calc&&h.calc.gordura],['% gordura (BIA)',h=>num((h.campos||{}).bia_gordura)],['Cintura (cm)',h=>num((h.campos||{}).per_cintura)],['Preensão D (kgf)',h=>h.calc&&h.calc.preD]];
-    html+='<div class="graf">'+G.map(([t,fn])=>grafico(t,hs.map(fn))).filter(Boolean).join('')+'</div>'}
-  $('historico').innerHTML=html}
-function grafico(t,v){const pts=v.map((y,i)=>[i,y]).filter(p=>p[1]!=null&&!isNaN(p[1]));if(pts.length<2)return'';
-  const W=220,H=90,pl=8,pr=8,pt=22,pb=18,n=v.length,ys=pts.map(p=>p[1]),mn=Math.min(...ys),mx=Math.max(...ys),sp=(mx-mn)||1;
-  const X=i=>pl+(n===1?0:i*(W-pl-pr)/(n-1)),Y=y=>pt+(1-(y-mn)/sp)*(H-pt-pb);
-  const d=pts.map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' '),u=pts[pts.length-1],f=pts[0],dl=u[1]-f[1];
-  return `<figure><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="${pl}" y="13" class="gt">${esc(t)}</text>
-    <path d="${d}" fill="none" stroke="#3b82f6" stroke-width="2"/>${pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="#3b82f6"/>`).join('')}
-    <text x="${X(f[0])}" y="${H-4}" class="gv">${r1(f[1])}</text><text x="${X(u[0])}" y="${H-4}" class="gv" text-anchor="end">${r1(u[1])} (${dl>=0?'+':''}${r1(dl)})</text></svg></figure>`}
+  const L=[['Nº','n'],['Data','data'],['Situação','status'],['Peso','peso'],['IMC','imc',r1],['z IMC','z_imc',r2],['% gord. dobras','gordura',r1],['% gord. BIA','bia_gordura'],['Cintura','per_cintura'],['PA','pa'],['Preensão D/E','pre']];
+  const lin=(h,i)=>Object.assign({},h.campos||{},h.calc||{},{n:i+1,status:h.status,data:dBR(h.data),pa:h.calc&&h.calc.pas?Math.round(h.calc.pas)+'/'+Math.round(h.calc.pad):'',pre:h.calc&&h.calc.preD?r1(h.calc.preD)+'/'+r1(h.calc.preE):''});
+  $('historico').innerHTML='<b>Avaliações deste aluno</b> <span class="muted">· clique em "Abrir" para continuar, conferir ou corrigir</span><table class="h"><tr>'+L.map(x=>`<th>${x[0]}</th>`).join('')+'<th></th></tr>'+
+    hs.map((h,i)=>{const d=lin(h,i),cur=h.id===idAv;return`<tr class="${cur?'cur':''}">`+L.map(([_,k,fm])=>{const v=fm?fm(num(d[k])):d[k];return`<td>${esc(v===''||v==null?'—':v)}</td>`}).join('')+
+      `<td>${cur?'<span class="tag ok">em edição</span>':`<button type="button" class="sec mini" data-abrir="${esc(h.id)}">Abrir</button>`}</td></tr>`}).join('')+'</table>'+
+    (historico.some(h=>h.id===idAv)?'<button type="button" class="sec mini" id="novaAv" style="margin-top:8px">+ Nova avaliação</button>':'');
+  $('historico').querySelectorAll('[data-abrir]').forEach(b=>b.onclick=()=>{const h=historico.find(x=>x.id===b.dataset.abrir);
+    if(document.querySelector('#abas button.sujo')&&!confirm('Há alterações não salvas nesta avaliação. Abrir a outra mesmo assim?'))return;
+    localStorage.removeItem(chaveRasc(atual));carregarAv(h,'')});
+  const nv=$('novaAv');if(nv)nv.onclick=()=>{if(document.querySelector('#abas button.sujo')&&!confirm('Há alterações não salvas. Começar uma nova mesmo assim?'))return;localStorage.removeItem(chaveRasc(atual));carregarAv(null,'')};
+  if(!$('analises').classList.contains('hide'))renderAnalises()}
+// ---------- Meta e recomendações pré-preenchidas a partir dos dados (o professor valida) ----------
+function sugerir(forcar){const a=atual;calcular();const f0=campos(),c=calc,obj=(f0.meta||C(a,'Objetivo principal')||'').toLowerCase(),R=[];
+  const p=num(f0.peso),setv=(k,v,sempre)=>{const el=document.querySelector(`[data-k="${k}"]`);if(el&&(sempre||!el.value)){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}};
+  // meta mensurável
+  let meta='';const rmT=(c.forca||[]).length?' e +10% no 1RM estimado dos exercícios testados':'';
+  if(/emagre|gordura|perd|defini/.test(obj))meta=c.gordura!=null&&p?`−2 a −3 pontos de % de gordura (de ${r1(c.gordura)}% para ~${r1(c.gordura-2.5)}%, ≈ −${r1(p*0.025)} kg de gordura) e −3 cm de cintura até a reavaliação`:`−3 cm de cintura e −2 a −3 kg até a reavaliação`;
+  else if(/hipertrof|massa|ganh|músc/.test(obj))meta=`+1 a 2 kg de massa magra mantendo o % de gordura${rmT}`;
+  else if(/força|perform|desemp|esport/.test(obj))meta=`+10 a 15% no 1RM estimado dos exercícios testados${c.vo2?' e +1 km/h na velocidade final do teste de VO2':''}`;
+  else meta=`Frequência de 3 treinos/semana nas 12 semanas${rmT}${c.pas?', PA abaixo de 130/85 mmHg':''}`;
+  setv('meta_num',meta,forcar);
+  // encaminhamento
+  const parq=alertas(a).some(x=>x[0]==='bad'),med=/^HA/.test(c.classPA||'')||(c.alertas||[]).some(x=>/médic/i.test(x))||parq;
+  const fisio=/positivo/i.test(f0.adams||'')||(c.postura||[]).some(x=>/acentuad|grave|severo/i.test(x));
+  setv('encaminhamento',med?'Médico':fisio?'Fisioterapeuta':/emagre|gordura|hipertrof|massa/.test(obj)?'Nutricionista':'Nenhum',forcar);
+  // recomendações
+  if(c.estado)R.push(`Composição corporal: IMC ${r1(c.imc)} kg/m² (${c.estado.toLowerCase()})${c.gordura!=null?`, ${r1(c.gordura)}% de gordura`:''}${f0.bia_gordura?`, BIA ${f0.bia_gordura}%`:''}.${/sobrepeso|obes/i.test(c.estado)?' Priorizar gasto energético semanal (treino resistido 3x + aeróbio) junto com a orientação nutricional.':''}`);
+  if(c.classPA){if(/^HA/.test(c.classPA))R.push(`PA ${Math.round(c.pas)}/${Math.round(c.pad)} mmHg (${c.classPA.toLowerCase()}): treino só após avaliação médica; evitar Valsalva e isometria longa; aferir a PA antes das sessões.`);
+    else if(c.classPA!=='NORMAL')R.push(`PA ${Math.round(c.pas)}/${Math.round(c.pad)} mmHg (${c.classPA.toLowerCase()}): incluir aeróbio regular e monitorar a PA a cada mês.`)}
+  if(parq)R.push('PAR-Q+/anamnese com resposta positiva: confirmar a liberação médica antes de testes máximos e de cargas altas.');
+  const as=(c.alertas||[]).filter(x=>/D\/E|assimetr|mais forte/i.test(x));
+  if(as.length)R.push(`Assimetrias (${[...new Set(as.map(x=>x.split(':')[0]))].join(', ')}): incluir exercícios unilaterais, começando pelo lado mais fraco e igualando o volume entre os lados.`);
+  const fl=(c.flex||[]).join(' ');const mob=[];
+  if(/Thomas/.test(fl))mob.push('mobilidade e alongamento de flexores do quadril (iliopsoas/reto femoral)');
+  if(/Ober/.test(fl))mob.push('liberação do TFL/trato iliotibial e fortalecimento de abdutores');
+  if(/Trendelenburg/.test(fl))mob.push('fortalecimento de glúteo médio (abdução de quadril, ponte unilateral, passada lateral)');
+  if(/Posteriores/.test(fl))mob.push('alongamento de posteriores de coxa e mobilidade de quadril com amplitude progressiva');
+  if(mob.length)R.push('Mobilidade: '+mob.join('; ')+'. No aquecimento ou ao final, 2–3 séries por região.');
+  if((c.postura||[]).length)R.push(`Postura (${c.postura.join('; ')}): exercícios corretivos para essas regiões e nova foto padrão na reavaliação.`);
+  if(/positivo/i.test(f0.adams||''))R.push('Adams positivo: encaminhar para avaliação de escoliose antes de cargas axiais altas.');
+  if((c.forca||[]).length)R.push('Cargas iniciais (70–80% do 1RM estimado, 8–12 repetições, RIR 2–3): '+c.forca.map(x=>`${x.teste} ${Math.round(x.rm*.7)}–${Math.round(x.rm*.8)} kg`).join('; ')+'.');
+  else if(!/^sim/i.test(C(a,'Você treina hoje?')))R.push('Iniciante: 2 semanas de familiarização (técnica e PSE) antes de testar ou progredir cargas.');
+  const vv=(c.vo2_fcs||[]).length?c.vo2_fcs[c.vo2_fcs.length-1][0]:num(f0.vo2_vel);
+  if(c.vo2&&vv)R.push(`Aeróbio: VO2 máx. estimado ${r1(c.vo2)} ml/kg/min. Base de 150–300 min/semana em intensidade moderada (60–70% da velocidade máxima: ${r1(vv*.6)}–${r1(vv*.7)} km/h); intervalados a 80–90% (${r1(vv*.8)}–${r1(vv*.9)} km/h) 1–2x/semana.`);
+  else R.push('Aeróbio: 150–300 min/semana em intensidade moderada (OMS 2020).');
+  if((c.pendencias||[]).length)R.push('Completar na próxima avaliação: '+c.pendencias.join('; ')+'.');
+  R.push(`Reavaliação em ${dBR(f0.reavaliacao)||'12 semanas'}.`);
+  setv('recomendacoes',R.map(x=>'• '+x).join('\n'),forcar)}
+$('btnSugestao').onclick=()=>sugerir(true);
+// ---------- Análises: evolução de todos os instrumentos ----------
+function modoAnalise(on){$('ficha').classList.toggle('modoAnalise',on);$('analises').classList.toggle('hide',!on);$('btnAnalises').textContent=on?'← Voltar à avaliação':'Análises';if(on)renderAnalises()}
+$('btnAnalises').onclick=()=>modoAnalise(!$('ficha').classList.contains('modoAnalise'));
+function renderAnalises(){const hs=avsAluno();if(hs.length<2){$('anaCorpo').innerHTML='<p class="muted">Os gráficos aparecem a partir da 2ª avaliação deste aluno. Hoje há '+hs.length+'.</p>'+tabelaAnalise(hs);return}
+  const c=k=>h=>{const v=(h.calc||{})[k];return v==null||v===''?null:+v},f=k=>h=>num((h.campos||{})[k]);
+  const fo=k=>h=>{const x=((h.calc||{}).forca||[]).find(y=>y.k===k);return x?x.rm:null};
+  const G=[['Composição corporal',[['Peso (kg)',[f('peso')]],['IMC (kg/m²)',[c('imc')]],['% gordura (dobras)',[c('gordura')]],['Soma de dobras (mm)',[c('dobras_soma')]],['Massa gorda (kg)',[c('mg')]],['Massa magra (kg)',[c('mlg')]],['Massa muscular (kg)',[c('mm')]],['Cintura/estatura',[c('rce')]],['Cintura/quadril',[c('rcq')]]]],
+    ['Pressão arterial e FC',[['PA sistólica (mmHg)',[c('pas')]],['PA diastólica (mmHg)',[c('pad')]],['FC de repouso (bpm)',[c('fc')]]]],
+    ['Bioimpedância',[['% gordura',[f('bia_gordura')]],['Massa gorda (kg)',[f('bia_mg')]],['Massa livre de gordura (kg)',[f('bia_mlg')]],['Massa muscular esquelética (kg)',[f('bia_mme')]],['Água corporal (L)',[f('bia_act')]],['Ângulo de fase (°)',[f('bia_af')]],['Gordura visceral',[f('bia_visceral')]]]],
+    ['Perímetros (cm)',[...PER.filter(([k])=>!/[DE]$/.test(k)).map(([k,l])=>[l,[f('per_'+k)]]),...PER.filter(([k])=>/D$/.test(k)).map(([k,l])=>[l.replace(/ D$/,' D/E'),[f('per_'+k),f('per_'+k.slice(0,-1)+'E')]])]],
+    ['Preensão manual (kgf)',[['Maior valor D/E',[c('preD'),c('preE')]]]],
+    ['Flexibilidade',[['Elevação da perna estendida D/E (°)',[f('slrD'),f('slrE')]]]],
+    ['Força · 1RM estimado (kg)',[['Supino','supino'],['Puxada','puxada'],['Desenvolvimento de ombros','desenv'],['Cadeira extensora','ext'],['Cadeira flexora','flex'],['Elevação pélvica','elev'],['Agachamento no Smith','agach'],['Panturrilha em pé','pant']].map(([l,k])=>[l,[fo(k)]])],
+    ['Aptidão cardiorrespiratória',[['VO2 máx. estimado (ml/kg/min)',[c('vo2')]],['Velocidade final (km/h)',[f('vo2_vel')]]]]];
+  let html='';for(const [g,ms] of G){const gs=ms.map(([t,fs])=>grafico(t,fs.map(fn=>hs.map(fn)))).filter(Boolean);if(gs.length)html+=`<h3>${g}</h3><div class="graf">${gs.join('')}</div>`}
+  $('anaCorpo').innerHTML=(html||'<p class="muted">Ainda não há medidas repetidas em 2 avaliações.</p>')+tabelaAnalise(hs)}
+function tabelaAnalise(hs){if(!hs.length)return'';const fx=(h,k)=>{const x=(h.calc||{})[k];return x==null||x===''?'—':r1(+x)};
+  const R=[['Data',h=>dBR(h.data)],['Situação',h=>h.status],['Tipo',h=>(h.campos||{}).perfil==='2'?'online':'presencial'],['Peso',h=>(h.campos||{}).peso||'—'],['IMC',h=>fx(h,'imc')],['% gordura dobras',h=>fx(h,'gordura')],['% gordura BIA',h=>(h.campos||{}).bia_gordura||'—'],
+    ['PA',h=>h.calc&&h.calc.pas?Math.round(h.calc.pas)+'/'+Math.round(h.calc.pad):'—'],['FC repouso',h=>h.calc&&h.calc.fc?Math.round(h.calc.fc):'—'],['Preensão D/E',h=>h.calc&&h.calc.preD?r1(h.calc.preD)+'/'+r1(h.calc.preE):'—'],
+    ['VO2 máx.',h=>fx(h,'vo2')],['Achados de postura',h=>((h.calc||{}).postura||[]).join('; ')||'—'],['Achados de flexibilidade',h=>((h.calc||{}).flex||[]).join('; ')||'—'],['Meta',h=>(h.campos||{}).meta_num||(h.campos||{}).meta||'—']];
+  return '<h3>Tabela comparativa</h3><div style="overflow-x:auto"><table class="t"><tr><th></th>'+hs.map((h,i)=>`<th>Nº ${i+1}</th>`).join('')+'</tr>'+R.map(([l,fn])=>`<tr><td><b>${l}</b></td>${hs.map(h=>`<td>${esc(String(fn(h)))}</td>`).join('')}</tr>`).join('')+'</table></div>'}
+function grafico(t,series){if(!Array.isArray(series[0]))series=[series];const COR=['#3b82f6','#f59e0b'];
+  const S=series.map(v=>v.map((y,i)=>[i,y]).filter(p=>p[1]!=null&&!isNaN(p[1])));if(!S.some(p=>p.length>=2))return'';
+  const W=240,H=110,pl=10,pr=10,pt=22,pb=34,n=series[0].length,ys=S.flat().map(p=>p[1]),mn=Math.min(...ys),mx=Math.max(...ys),sp=(mx-mn)||1;
+  const X=i=>pl+(n===1?0:i*(W-pl-pr)/(n-1)),Y=y=>pt+(1-(y-mn)/sp)*(H-pt-pb);let g='';
+  S.forEach((pts,si)=>{if(!pts.length)return;const cor=COR[si];g+=`<path d="${pts.map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${cor}" stroke-width="2"/>`+pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${cor}"/>`).join('');
+    const f=pts[0],u=pts[pts.length-1],dl=u[1]-f[1],yy=H-18+si*13,lad=S.length>1?(si?'E ':'D '):'';
+    g+=`<text x="${pl}" y="${yy}" class="gv" fill="${cor}">${lad}${r1(f[1])} → ${r1(u[1])} (${dl>=0?'+':''}${r1(dl)})</text>`});
+  return `<figure><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="${pl}" y="13" class="gt">${esc(t)}</text>${g}</svg></figure>`}
 
 // Grava (ou regrava) a linha desta avaliação na planilha. status: 'em andamento' ou 'concluída'.
 async function gravar(status){const a=atual;calcular();const f0=campos();
@@ -411,7 +485,7 @@ async function gravar(status){const a=atual;calcular();const f0=campos();
   if(i>0)await api(`https://sheets.googleapis.com/v4/spreadsheets/${BASE.planilha}/values/${encodeURIComponent(`Avaliações!A${i+1}:AJ${i+1}`)}?valueInputOption=RAW`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:[row]})});
   else await api(`https://sheets.googleapis.com/v4/spreadsheets/${BASE.planilha}/values/Avaliações!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:[row]})});
   historico=historico.filter(h=>h.id!==idAv);historico.push(Object.assign(JSON.parse(JSON.stringify(reg)),{submission:C(a,'Submission ID'),id:idAv,registrado:row[1],status}));
-  localStorage.setItem(chaveRasc(a),JSON.stringify(Object.assign(f0,{_id:idAv})));renderHistorico();return status}
+  if(status==='concluída')localStorage.removeItem(chaveRasc(a));else localStorage.setItem(chaveRasc(a),JSON.stringify(Object.assign(f0,{_id:idAv})));renderHistorico();return status}
 
 const st=x=>{$('status').textContent=x;$('stFim').textContent=x};
 async function salvar(){const a=atual;if(!a)return;calcular();const f0=campos();
