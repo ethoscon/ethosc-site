@@ -34,3 +34,4 @@ table.t{border-collapse:collapse;font-size:14px;margin-top:8px;min-width:320px}t
 h3{font:600 14px "Open Sans",sans-serif;color:var(--soft);margin:14px 0 6px}details summary{cursor:pointer}textarea{margin-top:4px}
 #abas{flex-wrap:nowrap;overflow-x:auto}#abas button{white-space:nowrap;flex:none}#salvar{margin-top:12px}
 table.tt{width:100%}table.tt td{vertical-align:middle}table.tt td:first-child{color:var(--soft);font-weight:600;white-space:nowrap}table.tt select,table.tt input{min-width:110px}
+.graf{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.graf figure{margin:0;background:#111827;border:1px solid var(--steel);border-radius:8px;padding:4px}.graf .gt{fill:#e2e8f0;font:600 11px "Open Sans",sans-serif}.graf .gv{fill:#94a3b8;font:11px "Open Sans",sans-serif}

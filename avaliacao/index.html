@@ -55,6 +55,7 @@
     <div class="card">
       <h2>2 · Medidas e rota</h2>
       <div class="grid">
+        <div><label>Perfil do aluno</label><select id="perfil" data-k="perfil"><option value="1">1 · Presencial (completo)</option><option value="2">2 · Online (dados enviados pelo aluno)</option></select></div>
         <div><label>Data da avaliação</label><input type="date" id="dAval" data-k="data"></div>
         <div><label>Massa corporal (kg)</label><input type="number" step="0.1" id="peso" data-k="peso" data-min="15" data-max="250"></div>
         <div><label>Estatura (cm)</label><input type="number" step="0.1" id="altura" data-k="estatura" data-min="100" data-max="220"></div>
@@ -182,28 +183,20 @@
         <textarea data-k="post_obs" rows="2"></textarea>
       </div>
 
-      <div class="card aba" data-aba="forca" data-nome="10 · Força (célula de carga)">
-        <h2>10 · Força isométrica máxima (célula de carga)</h2>
-        <p><span class="tag warn">Em implantação</span> <span class="muted">Opcional: não gera pendência até a célula de carga entrar em uso.</span></p>
-        <p class="muted">Célula presa entre o equipamento e um ponto fixo; o aluno faz força máxima por 3–5 s; anotar o maior valor de 2–3 tentativas (kg). O <b>elo</b> é o da corrente onde a célula foi presa: na reavaliação, use o mesmo elo, a mesma posição e o mesmo equipamento.</p>
-        <div class="grid"><div><label>Estado emocional</label><select data-k="fo_emocional"><option value=""></option><option>Bom</option><option>Regular</option><option>Ruim</option></select></div><div><label>Sono da noite anterior</label><select data-k="fo_sono"><option value=""></option><option>Bom</option><option>Regular</option><option>Ruim</option></select></div><div><label>Alimentação nas últimas 24 h</label><select data-k="fo_alim"><option value=""></option><option>Bom</option><option>Regular</option><option>Ruim</option></select></div>
-          <div><label>Equipamento / observação de posição</label><input data-k="fo_equip" placeholder="ex.: extensora anilhada da academia X, encosto no furo 3"></div></div>
+      <div class="card aba" data-aba="forca" data-nome="10 · Força (até 10 RM)">
+        <h2>10 · Força: teste de até 10 repetições máximas</h2>
+        <p class="muted">Após aquecimento, escolher uma carga que leve à falha entre 1 e 10 repetições, com técnica correta e ADM completa (até 3 tentativas, 3–5 min entre elas). Anote carga e repetições: o 1RM é estimado pela equação de Brzycki (válida até 10 repetições). Na reavaliação, use a mesma máquina e o mesmo ajuste. Iniciante, menor e idoso: só familiarização, sem ir à falha.</p>
+        <div class="grid"><div><label>Estado emocional</label><select data-k="fo_emocional"><option value=""></option><option>Bom</option><option>Regular</option><option>Ruim</option></select></div><div><label>Sono da noite anterior</label><select data-k="fo_sono"><option value=""></option><option>Bom</option><option>Regular</option><option>Ruim</option></select></div><div><label>Alimentação nas últimas 24 h</label><select data-k="fo_alim"><option value=""></option><option>Bom</option><option>Regular</option><option>Ruim</option></select></div></div>
         <table class="t tt" style="margin-top:12px">
-          <tr><th>Teste</th><th>Elo nº</th><th>Direito (kg)</th><th>Esquerdo (kg)</th><th>Bilateral (kg)</th><th>Resultado</th></tr>
-          <tr><td>Extensão de joelho (cadeira extensora)</td><td><input type="number" step="1" data-k="fo_ext_elo" data-min="1" data-max="200"></td>
-            <td><input type="number" step="0.1" data-k="fo_ext_d" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_ext_e" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_ext_bi" data-min="0" data-max="400"></td><td id="fo_ext_r"></td></tr>
-<tr><td>Flexão de joelho (mesa/cadeira flexora)</td><td><input type="number" step="1" data-k="fo_flex_elo" data-min="1" data-max="200"></td>
-            <td><input type="number" step="0.1" data-k="fo_flex_d" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_flex_e" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_flex_bi" data-min="0" data-max="400"></td><td id="fo_flex_r"></td></tr>
-<tr><td>Extensão de quadril (polia baixa)</td><td><input type="number" step="1" data-k="fo_quad_elo" data-min="1" data-max="200"></td>
-            <td><input type="number" step="0.1" data-k="fo_quad_d" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_quad_e" data-min="0" data-max="400"></td><td>—</td><td id="fo_quad_r"></td></tr>
-<tr><td>Tríceps (polia)</td><td><input type="number" step="1" data-k="fo_tri_elo" data-min="1" data-max="200"></td>
-            <td><input type="number" step="0.1" data-k="fo_tri_d" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_tri_e" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_tri_bi" data-min="0" data-max="400"></td><td id="fo_tri_r"></td></tr>
-<tr><td>Bíceps</td><td><input type="number" step="1" data-k="fo_bic_elo" data-min="1" data-max="200"></td>
-            <td><input type="number" step="0.1" data-k="fo_bic_d" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_bic_e" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_bic_bi" data-min="0" data-max="400"></td><td id="fo_bic_r"></td></tr>
-<tr><td>Elevação lateral de ombro</td><td><input type="number" step="1" data-k="fo_elev_elo" data-min="1" data-max="200"></td>
-            <td><input type="number" step="0.1" data-k="fo_elev_d" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_elev_e" data-min="0" data-max="400"></td><td><input type="number" step="0.1" data-k="fo_elev_bi" data-min="0" data-max="400"></td><td id="fo_elev_r"></td></tr>
-<tr><td>Levantamento sumô (puxada vertical)</td><td><input type="number" step="1" data-k="fo_sumo_elo" data-min="1" data-max="200"></td>
-            <td>—</td><td>—</td><td><input type="number" step="0.1" data-k="fo_sumo_bi" data-min="0" data-max="400"></td><td id="fo_sumo_r"></td></tr>
+          <tr><th>Exercício</th><th>Equipamento / ajuste</th><th>Carga (kg)</th><th>Repetições</th><th>Resultado</th></tr>
+          <tr><td>Supino</td><td><input data-k="rm_supino_eq" placeholder="máquina, ajuste"></td><td><input type="number" step="0.5" data-k="rm_supino_kg" data-min="0" data-max="500"></td><td><input type="number" step="1" data-k="rm_supino_rep" data-min="1" data-max="10"></td><td id="rm_supino_r"></td></tr>
+<tr><td>Puxada (pulley frente)</td><td><input data-k="rm_puxada_eq" placeholder="máquina, ajuste"></td><td><input type="number" step="0.5" data-k="rm_puxada_kg" data-min="0" data-max="500"></td><td><input type="number" step="1" data-k="rm_puxada_rep" data-min="1" data-max="10"></td><td id="rm_puxada_r"></td></tr>
+<tr><td>Desenvolvimento de ombros na máquina</td><td><input data-k="rm_desenv_eq" placeholder="máquina, ajuste"></td><td><input type="number" step="0.5" data-k="rm_desenv_kg" data-min="0" data-max="500"></td><td><input type="number" step="1" data-k="rm_desenv_rep" data-min="1" data-max="10"></td><td id="rm_desenv_r"></td></tr>
+<tr><td>Cadeira extensora</td><td><input data-k="rm_ext_eq" placeholder="máquina, ajuste"></td><td><input type="number" step="0.5" data-k="rm_ext_kg" data-min="0" data-max="500"></td><td><input type="number" step="1" data-k="rm_ext_rep" data-min="1" data-max="10"></td><td id="rm_ext_r"></td></tr>
+<tr><td>Cadeira flexora</td><td><input data-k="rm_flex_eq" placeholder="máquina, ajuste"></td><td><input type="number" step="0.5" data-k="rm_flex_kg" data-min="0" data-max="500"></td><td><input type="number" step="1" data-k="rm_flex_rep" data-min="1" data-max="10"></td><td id="rm_flex_r"></td></tr>
+<tr><td>Elevação pélvica</td><td><input data-k="rm_elev_eq" placeholder="máquina, ajuste"></td><td><input type="number" step="0.5" data-k="rm_elev_kg" data-min="0" data-max="500"></td><td><input type="number" step="1" data-k="rm_elev_rep" data-min="1" data-max="10"></td><td id="rm_elev_r"></td></tr>
+<tr><td>Agachamento no Smith</td><td><input data-k="rm_agach_eq" placeholder="máquina, ajuste"></td><td><input type="number" step="0.5" data-k="rm_agach_kg" data-min="0" data-max="500"></td><td><input type="number" step="1" data-k="rm_agach_rep" data-min="1" data-max="10"></td><td id="rm_agach_r"></td></tr>
+<tr><td>Panturrilha em pé</td><td><input data-k="rm_pant_eq" placeholder="máquina, ajuste"></td><td><input type="number" step="0.5" data-k="rm_pant_kg" data-min="0" data-max="500"></td><td><input type="number" step="1" data-k="rm_pant_rep" data-min="1" data-max="10"></td><td id="rm_pant_r"></td></tr>
 </table>
         <div class="out" id="oForca"></div>
       </div>
@@ -236,8 +229,9 @@
       </div>
       <div class="card">
         <h2>Observações do avaliador</h2>
+        <p class="muted">Perfil 2: anote aqui perímetros e dobras que o aluno enviar.</p>
         <textarea data-k="obs" rows="4" placeholder="Achados, condições do dia, o que conferir na próxima avaliação"></textarea>
-        <p class="muted">RML/força e VO2 entram nas próximas etapas do sistema.</p>
+        <p class="muted">RML (testes de resistência muscular) entra só para aluno que se prepara para TAF.</p>
       </div>
 
       <div class="card">
