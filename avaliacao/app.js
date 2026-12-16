@@ -172,7 +172,7 @@ function calcular(){const a=atual;if(!a)return;const online=aplicarPerfil();cons
   res+='</div>';
   if(/^sim/i.test(C(a,'Você menstrua?'))&&!f0.dia_ciclo)P.push('Anotar o dia do ciclo menstrual');
   res+=`<div class="rota">${[f||'—',(sx||'SEXO?').toUpperCase(),estado||'AGUARDANDO MEDIDAS'].join(' • ')}${esp?' • CONDIÇÃO ESPECIAL':''}</div>`;
-  $('resultado').innerHTML=res;$('previa').innerHTML=(online?'<p class="tag">Perfil 2 · online: massa corporal, estatura, anamnese, PA/FC e bioimpedância se houver, fotos, ficha postural e teste de até 10 RM. Perímetros e dobras só como observação.</p>':'')+previa(f,sx,id,obes,esp,a,online);
+  $('resultado').innerHTML=res;$('previa').innerHTML=(online?'<p class="tag">Avaliação online: massa corporal, estatura, anamnese, PA/FC e bioimpedância se houver, fotos, ficha postural e teste de até 10 RM. Perímetros e dobras só como observação.</p>':'')+previa(f,sx,id,obes,esp,a,online);
   calc={idade:id?`${id.anos}a${id.meses}m`:'',faixa:f||'',sexo:sx||'',imc,z_imc:z,z_estatura:zE,estado:estado||'',obesidade:obes,especial:esp,
     rota:[f,(sx||'').toUpperCase(),estado].filter(Boolean).join(' • ')+(esp?' • CONDIÇÃO ESPECIAL':'')};
 
@@ -298,7 +298,7 @@ function calcular(){const a=atual;if(!a)return;const online=aplicarPerfil();cons
 
   $('oPost').innerHTML=calc.postura.length?'<b>Achados:</b> '+calc.postura.map(esc).join(' · '):(semGrau?'':'<span class="tag ok">Alinhado em todas as regiões</span>');
   if(online){const fora=/PA \(|FC de repouso|cintura|dobras|Dobra |Preensão|Flexibilidade|Rota de obesidade|VO2/i;for(let i=P.length-1;i>=0;i--)if(fora.test(P[i]))P.splice(i,1)}
-  calc.perfil=online?'2 · online':'1 · presencial';calc.pendencias=P;calc.alertas=A;
+  calc.perfil=online?'2 · avaliação online':'1 · avaliação presencial';calc.pendencias=P;calc.alertas=A;
   $('pendencias').innerHTML=(P.length?'<p><b>Pendências</b></p>'+P.map(x=>`<span class="tag warn">${esc(x)}</span>`).join(''):'<span class="tag ok">Sem pendências</span>')+
     (A.length?'<p><b>Alertas</b></p>'+A.map(x=>`<span class="tag bad">${esc(x)}</span>`).join(''):'');
 }
@@ -339,10 +339,10 @@ function previa(f,sx,id,obes,esp,a,online){if(!f)return'<p class="muted">Sem dat
   add('PA e FC de repouso (2 medidas, média)',true,online?'se for possível aferir':menor?'classificação pediátrica':'Diretriz Brasileira 2025');
   add('Bioimpedância (antes de esforço)'+(menstrua?' · anotar o dia do ciclo':''),true,online?'se houver, ex.: da nutricionista':'');
   add('Massa corporal e estatura',true,jovem?'IMC/idade e estatura/idade OMS 2007':'');
-  add('Perímetros (D/E) + cintura/estatura e cintura/quadril',!online,online?'perfil 2: só como observação':'');
-  if(jovem)add('Dobras · Slaughter (tríceps + panturrilha)',!obes&&!online,online?'perfil 2: só como observação':obes?'obesidade: sem dobras':'');
-  else if(f==='ADULTO')add('Dobras · Jackson & Pollock 7, equação '+(sx||'do sexo'),!obes&&!online,online?'perfil 2: só como observação':obes?'IMC ≥ 35: sem dobras':'');
-  else add('Dobras · equação para idoso',!online,online?'perfil 2: só como observação':'em definição');
+  add('Perímetros (D/E) + cintura/estatura e cintura/quadril',!online,online?'avaliação online: só como observação':'');
+  if(jovem)add('Dobras · Slaughter (tríceps + panturrilha)',!obes&&!online,online?'avaliação online: só como observação':obes?'obesidade: sem dobras':'');
+  else if(f==='ADULTO')add('Dobras · Jackson & Pollock 7, equação '+(sx||'do sexo'),!obes&&!online,online?'avaliação online: só como observação':obes?'IMC ≥ 35: sem dobras':'');
+  else add('Dobras · equação para idoso',!online,online?'avaliação online: só como observação':'em definição');
   add('Fotos posturais · 5 padrão');
   add(online?'Ficha postural (pelas fotos e vídeos)':'Ficha postural + Thomas, Ober, Trendelenburg, posteriores'+(menor?' + Adams (sempre em menores)':''));
   add('Preensão manual (3 por mão)',!online,online?'só presencial':'');
@@ -438,7 +438,7 @@ function resumoProntuario(a,f0){const c=calc,li=(l,v)=>v===''||v==null?'':`<li><
   const dob=Object.keys(f0).filter(k=>k.startsWith('dob_')&&f0[k]).map(k=>`${k.slice(4)} ${f0[k]}`).join('; ');
   return `<html><body><h1>ETHOS · Avaliação física · versão para o prontuário</h1>
 <p><b>${esc(C(a,'Nome completo'))}</b> · avaliação de ${esc(f0.data)} · ${esc(c.idade)} · ${esc(C(a,'Sexo'))}</p>
-<h2>Rota</h2><p>${esc(c.rota)} · perfil ${esc(c.perfil||'')}</p>
+<h2>Rota</h2><p>${esc(c.rota)} · ${esc(c.perfil||'')}</p>
 <h2>Resultados</h2><ul>${li('Peso',f0.peso+' kg')}${li('Estatura',f0.estatura+' cm')}${li('IMC',r1(c.imc)+' kg/m² ('+c.estado+')')}
 ${c.z_imc!=null?li('Escore-z IMC/idade (OMS 2007)',r2(c.z_imc)):''}${c.z_estatura!=null?li('Escore-z estatura/idade (OMS 2007)',r2(c.z_estatura)):''}
 ${c.pas?li('PA média',Math.round(c.pas)+'/'+Math.round(c.pad)+' mmHg '+(c.classPA?'('+c.classPA+')':'(menor: classificar pela tabela pediátrica)')):''}${c.fc?li('FC de repouso',Math.round(c.fc)+' bpm'):''}
