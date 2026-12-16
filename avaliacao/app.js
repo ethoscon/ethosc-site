@@ -5,7 +5,7 @@ const PLANILHA_TALLY='1R5EFPzptpsArjxQaZcHqi_YNafY7bj02vFpIC_6bv6A';
 const ABA_TALLY='Página1';
 const PASTA='ETHOS – Avaliações';
 const SCOPES='https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file';
-const VERSAO='2026-12-16a';
+const VERSAO='2026-12-16b';
 
 let token=null,linhas=[],cab=[],LMS=null,atual=null,calc={},historico=[],baseP=null,idAv=null;
 const $=id=>document.getElementById(id);
@@ -120,9 +120,11 @@ function irAba(k){ABAS.forEach(p=>p.classList.toggle('on',p.dataset.aba===k));do
   const t=$('abas').getBoundingClientRect().top+window.scrollY-70;if(window.scrollY>t)window.scrollTo(0,t)}
 document.querySelectorAll('#abas button').forEach(b=>b.onclick=()=>irAba(b.dataset.aba));
 ABAS.forEach((p,i)=>{if(p.dataset.aba==='fim')return;const d=document.createElement('div');d.className='acoes';
-  d.innerHTML=`<button type="button" class="sec" data-s="0">Salvar</button><button type="button" data-s="1">Salvar e ir para ${ABAS[i+1].dataset.nome} →</button><span class="muted"></span>`;
+  d.innerHTML=`<button type="button" class="sec" data-s="0">Salvar</button><button type="button" data-s="1" class="ir">Salvar e ir para ${ABAS[i+1].dataset.nome} →</button><span class="muted"></span>`;
   (p.classList.contains('card')?p:p.lastElementChild).appendChild(d);
-  d.querySelectorAll('button').forEach(b=>b.onclick=()=>salvarAba(p,b.dataset.s==='1'?ABAS[i+1].dataset.aba:null,d.querySelector('span')))});
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>salvarAba(p,b.dataset.s==='1'?proxAba(i).dataset.aba:null,d.querySelector('span')))});
+function proxAba(i){let j=i+1;while(ABAS[j+1]&&document.querySelector(`#abas button[data-aba="${ABAS[j].dataset.aba}"]`).classList.contains('hide'))j++;return ABAS[j]}
+function rotulosProx(){ABAS.forEach((p,i)=>{const b=p.querySelector('.acoes button.ir');if(b)b.textContent=`Salvar e ir para ${proxAba(i).dataset.nome} →`})}
 async function salvarAba(p,prox,st){st.textContent='Salvando…';
   try{const sit=await gravar('em andamento');const h=new Date().toTimeString().slice(0,5);st.textContent='Salvo no Drive às '+h+' ('+sit+').';
     document.querySelectorAll('#abas button.sujo').forEach(b=>{b.classList.remove('sujo');b.classList.add('ok')});
@@ -146,7 +148,12 @@ function validaFaixas(){const p=[];document.querySelectorAll('#ficha input[data-
   if(v==null){marca(el);return}const ok=v>=+el.dataset.min&&v<=+el.dataset.max;marca(el,ok?null:'bad');
   if(!ok)p.push('Valor fora da faixa: '+(el.previousElementSibling?el.previousElementSibling.textContent:el.dataset.k)+' = '+el.value)});return p}
 
-function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
+const SO_PRESENCIAL=['per','dob','pre','flex','vo2'];
+function aplicarPerfil(){const online=$('perfil').value==='2';
+  for(const k of SO_PRESENCIAL){const c=document.querySelector(`.aba[data-aba="${k}"]`),b=document.querySelector(`#abas button[data-aba="${k}"]`);
+    c.classList.toggle('off',online||(k==='dob'&&c.dataset.obes==='1'));b.classList.toggle('hide',online);if(online&&c.classList.contains('on'))irAba('med')}
+  rotulosProx();return online}
+function calcular(){const a=atual;if(!a)return;const online=aplicarPerfil();const f0=campos(),P=[],A=[];
   const ref=f0.data?new Date(f0.data+'T12:00'):new Date();
   const nasc=parseData(C(a,'Data de nascimento')),id=idade(nasc,ref),sx=sexo(a),f=id?faixa(id.anos):null;
   const jovem=f==='CRIANÇA'||f==='ADOLESCENTE',menor=id&&id.anos<18,esp=especial(a);
@@ -165,7 +172,7 @@ function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
   res+='</div>';
   if(/^sim/i.test(C(a,'Você menstrua?'))&&!f0.dia_ciclo)P.push('Anotar o dia do ciclo menstrual');
   res+=`<div class="rota">${[f||'—',(sx||'SEXO?').toUpperCase(),estado||'AGUARDANDO MEDIDAS'].join(' • ')}${esp?' • CONDIÇÃO ESPECIAL':''}</div>`;
-  $('resultado').innerHTML=res;$('previa').innerHTML=previa(f,sx,id,obes,esp,a);
+  $('resultado').innerHTML=res;$('previa').innerHTML=(online?'<p class="tag">Perfil 2 · online: massa corporal, estatura, anamnese, PA/FC e bioimpedância se houver, fotos, ficha postural e teste de até 10 RM. Perímetros e dobras só como observação.</p>':'')+previa(f,sx,id,obes,esp,a,online);
   calc={idade:id?`${id.anos}a${id.meses}m`:'',faixa:f||'',sexo:sx||'',imc,z_imc:z,z_estatura:zE,estado:estado||'',obesidade:obes,especial:esp,
     rota:[f,(sx||'').toUpperCase(),estado].filter(Boolean).join(' • ')+(esp?' • CONDIÇÃO ESPECIAL':'')};
 
@@ -205,7 +212,7 @@ function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
   if(!ci)P.push('Medir a cintura');$('oPer').innerHTML=o;
 
   // Dobras
-  const card=document.querySelector('[data-mod="dob"]');card.classList.toggle('off',obes);
+  const card=document.querySelector('[data-mod="dob"]');card.dataset.obes=obes?'1':'';card.classList.toggle('off',obes||online);
   let lista=jovem?DOB_JOVEM:DOB_ADULTO,info='';
   if(obes)info='Rota de obesidade: sem dobras. Use bioimpedância, perímetros e relações de cintura.';
   else if(jovem)info=id.anos>=8&&id.anos<=18?'Slaughter et al. (1988): tríceps + panturrilha medial, lado direito, 2 medidas em rodízio (3ª se diferirem mais de 2 mm).':'Fora da faixa de validação de Slaughter (8–18 anos): registrar as dobras sem calcular % de gordura.';
@@ -259,21 +266,20 @@ function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
   if(f0.fotos!=='Sim')P.push('Postura: fazer as 5 fotos padrão');
   if(menor&&(!f0.adams||f0.adams==='Não aplicado'))P.push('Postura: teste de Adams (obrigatório em menores)');
   if(/^Positivo/.test(f0.adams||''))A.push('Adams positivo: suspeita de escoliose, encaminhar para avaliação médica');
-  // Força isométrica (célula de carga) — em implantação, sem pendências
-  const FO=[['ext','Extensão de joelho',1],['flex','Flexão de joelho',1],['quad','Extensão de quadril',1],['tri','Tríceps',1],['bic','Bíceps',1],['elev','Elevação lateral',1],['sumo','Levantamento sumô',0]];
-  const antF=(historico.filter(x=>x.submission===C(a,'Submission ID')&&x.id!==idAv&&x.status!=='em andamento').slice(-1)[0]||{}).campos||{};
-  calc.forca=[];let ftot=0;
-  for(const [k,l,uni] of FO){const el=f0['fo_'+k+'_elo'],d=num(f0['fo_'+k+'_d']),e=num(f0['fo_'+k+'_e']),bi=num(f0['fo_'+k+'_bi']);const r=[];
-    if(uni&&d!=null&&e!=null){const pc=Math.abs(d-e)/Math.max(d,e)*100,ma=d>e?'D':e>d?'E':'=';r.push(`assimetria ${r1(pc)}%${ma!=='='?' (maior '+ma+')':''} `+(pc>10?'<span class="tag bad">assimetria</span>':pc>5?'<span class="tag warn">atenção</span>':'<span class="tag ok">simétrico</span>'));
-      if(pc>10)A.push(`Força ${l}: assimetria D/E de ${r1(pc)}%`)}
-    if(bi!=null){ftot+=bi;r.push('cargas de referência 60/70/80/90%: '+[.6,.7,.8,.9].map(x=>r1(bi*x)).join(' / ')+' kg')}
-    else if(uni&&d!=null&&e!=null)r.push('cargas de referência 60/70/80/90%: D '+[.6,.7,.8,.9].map(x=>r1(d*x)).join(' / ')+' · E '+[.6,.7,.8,.9].map(x=>r1(e*x)).join(' / ')+' kg');
-    const ae=antF['fo_'+k+'_elo'];if(el&&ae&&String(ae)!==String(el)){r.push(`<span class="tag bad">elo diferente da avaliação anterior (${esc(ae)})</span>`);A.push(`Força ${l}: elo ${el} diferente do anterior (${ae}); resultados não comparáveis`)}
-    for(const [v,sd] of [[d,'D'],[e,'E']]){const av=num(antF['fo_'+k+'_'+sd.toLowerCase()]);if(v!=null&&av)r.push(`${sd} ${v>=av?'+':''}${r1((v-av)/av*100)}% vs anterior`)}
-    const ab=num(antF['fo_'+k+'_bi']);if(bi!=null&&ab)r.push(`${bi>=ab?'+':''}${r1((bi-ab)/ab*100)}% vs anterior`);
-    if((d!=null||e!=null||bi!=null)&&!el)P.push(`Força ${l}: anotar o elo da corrente`);
-    $('fo_'+k+'_r').innerHTML=r.join('<br>');if(d!=null||e!=null||bi!=null)calc.forca.push({teste:l,elo:el,d,e,bi})}
-  $('oForca').innerHTML=ftot?`Força total (bilateral): <b>${r1(ftot)} kg</b> <span class="muted">· as cargas de referência são % da força isométrica máxima, não do 1RM dinâmico: use como ponto de partida e ajuste por RIR/PSE.</span>`:'';
+  // Força: teste de até 10 RM, 1RM estimado por Brzycki (1993)
+  const RM=[['supino','Supino'],['puxada','Puxada'],['desenv','Desenvolvimento de ombros'],['ext','Cadeira extensora'],['flex','Cadeira flexora'],['elev','Elevação pélvica'],['agach','Agachamento no Smith'],['pant','Panturrilha em pé']];
+  const antF=(historico.filter(x=>x.submission===C(a,'Submission ID')&&x.id!==idAv&&x.status!=='em andamento').slice(-1)[0]||{}).calc||{};
+  calc.forca=[];
+  for(const [k,l] of RM){const kg=num(f0['rm_'+k+'_kg']),rp=num(f0['rm_'+k+'_rep']);const r=[];
+    if(kg!=null&&rp!=null){if(rp>10){r.push('<span class="tag bad">mais de 10 repetições: aumentar a carga</span>');P.push(`Força ${l}: mais de 10 repetições`)}
+      else{const rm=rp===1?kg:kg/(1.0278-0.0278*rp);r.push(`1RM estimado <b>${r1(rm)} kg</b>`);r.push('60/70/80/90%: '+[.6,.7,.8,.9].map(x=>r1(rm*x)).join(' / ')+' kg');
+        const ant=(antF.forca||[]).find(x=>x.k===k);if(ant&&ant.rm)r.push(`${rm>=ant.rm?'+':''}${r1((rm-ant.rm)/ant.rm*100)}% vs anterior`);
+        const ae=ant&&ant.eq,eq=f0['rm_'+k+'_eq'];if(ae&&eq&&ae.trim().toLowerCase()!==eq.trim().toLowerCase())A.push(`Força ${l}: equipamento/ajuste diferente do anterior (${ae})`);
+        calc.forca.push({k,teste:l,kg,rep:rp,rm,eq:f0['rm_'+k+'_eq']||''})}}
+    else if(kg!=null||rp!=null)P.push(`Força ${l}: anotar carga e repetições`);
+    $('rm_'+k+'_r').innerHTML=r.join('<br>')}
+  $('oForca').innerHTML=calc.forca.length?'<span class="muted">As cargas de 60–90% são pontos de partida; ajuste por RIR/PSE na sessão.</span>':'';
+
   // VO2 — em implantação
   const MET={4:2.7,5:3.2,6:4.2,7:5.4,8:7.1,9:8.6,10:10.1,11:10.9,12:12,13:12.9,14:13.8,15:14.6};o='';
   const fcs=[];for(let v=4;v<=15;v++){const x=num(f0['vo2_fc'+v]);if(x!=null)fcs.push([v,x])}
@@ -291,7 +297,8 @@ function calcular(){const a=atual;if(!a)return;const f0=campos(),P=[],A=[];
   $('oVO2').innerHTML=o;
 
   $('oPost').innerHTML=calc.postura.length?'<b>Achados:</b> '+calc.postura.map(esc).join(' · '):(semGrau?'':'<span class="tag ok">Alinhado em todas as regiões</span>');
-  calc.pendencias=P;calc.alertas=A;
+  if(online){const fora=/PA \(|FC de repouso|cintura|dobras|Dobra |Preensão|Flexibilidade|Rota de obesidade|VO2/i;for(let i=P.length-1;i>=0;i--)if(fora.test(P[i]))P.splice(i,1)}
+  calc.perfil=online?'2 · online':'1 · presencial';calc.pendencias=P;calc.alertas=A;
   $('pendencias').innerHTML=(P.length?'<p><b>Pendências</b></p>'+P.map(x=>`<span class="tag warn">${esc(x)}</span>`).join(''):'<span class="tag ok">Sem pendências</span>')+
     (A.length?'<p><b>Alertas</b></p>'+A.map(x=>`<span class="tag bad">${esc(x)}</span>`).join(''):'');
 }
@@ -325,24 +332,24 @@ function fracionar(p,h,sx,f,f0){const mg=p*calc.gordura/100,mlg=p-mg;Object.assi
   else t+=`<tr><td colspan="3" class="muted">Muscular, óssea e residual: o fracionamento em 4 componentes é para adultos (constantes de Würch).</td></tr>`;
   return `<table class="t"><tr><th>Componente</th><th>%</th><th>kg</th></tr>${t}</table>`}
 
-function previa(f,sx,id,obes,esp,a){if(!f)return'<p class="muted">Sem data de nascimento.</p>';
+function previa(f,sx,id,obes,esp,a,online){if(!f)return'<p class="muted">Sem data de nascimento.</p>';
   const menor=id&&id.anos<18,jovem=f==='CRIANÇA'||f==='ADOLESCENTE',menstrua=/^sim/i.test(C(a,'Você menstrua?')),treina=/^sim/i.test(C(a,'Você treina hoje?'));
   const m=[];const add=(t,on=true,obs='')=>m.push(`<li class="${on?'':'off'}">${t}${obs?' <span class="muted">('+obs+')</span>':''}</li>`);
   add('Conferência da anamnese e do PAR-Q+'+(menor?' com o responsável':''));
-  add('PA e FC de repouso (2 medidas, média)',true,menor?'classificação pediátrica':'Diretriz Brasileira 2025');
-  add('Bioimpedância (antes de esforço)'+(menstrua?' · anotar o dia do ciclo':''));
+  add('PA e FC de repouso (2 medidas, média)',true,online?'se for possível aferir':menor?'classificação pediátrica':'Diretriz Brasileira 2025');
+  add('Bioimpedância (antes de esforço)'+(menstrua?' · anotar o dia do ciclo':''),true,online?'se houver, ex.: da nutricionista':'');
   add('Massa corporal e estatura',true,jovem?'IMC/idade e estatura/idade OMS 2007':'');
-  add('Perímetros (D/E) + cintura/estatura e cintura/quadril');
-  if(jovem)add('Dobras · Slaughter (tríceps + panturrilha)',!obes,obes?'obesidade: sem dobras':'');
-  else if(f==='ADULTO')add('Dobras · Jackson & Pollock 7, equação '+(sx||'do sexo'),!obes,obes?'IMC ≥ 35: sem dobras':'');
-  else add('Dobras · equação para idoso',true,'em definição');
+  add('Perímetros (D/E) + cintura/estatura e cintura/quadril',!online,online?'perfil 2: só como observação':'');
+  if(jovem)add('Dobras · Slaughter (tríceps + panturrilha)',!obes&&!online,online?'perfil 2: só como observação':obes?'obesidade: sem dobras':'');
+  else if(f==='ADULTO')add('Dobras · Jackson & Pollock 7, equação '+(sx||'do sexo'),!obes&&!online,online?'perfil 2: só como observação':obes?'IMC ≥ 35: sem dobras':'');
+  else add('Dobras · equação para idoso',!online,online?'perfil 2: só como observação':'em definição');
   add('Fotos posturais · 5 padrão');
-  add('Ficha postural + Thomas, Ober, Trendelenburg, posteriores'+(menor?' + Adams (sempre em menores)':''));
-  add('Preensão manual (3 por mão)');
+  add(online?'Ficha postural (pelas fotos e vídeos)':'Ficha postural + Thomas, Ober, Trendelenburg, posteriores'+(menor?' + Adams (sempre em menores)':''));
+  add('Preensão manual (3 por mão)',!online,online?'só presencial':'');
   if(jovem)add('Força: sem 1RM · familiarização, PSE OMNI e RIR');
   else if(f==='IDOSO')add('Força: estimativa por repetições + testes funcionais e risco de queda');
-  else add('Força: '+(treina?'1RM ou RM até 10 em 2–4 exercícios':'iniciante, sem 1RM · familiarização e PSE'),!esp,esp?'bloqueado até a liberação médica':'');
-  add('VO2 em esteira/bicicleta com cinta cardíaca',!esp,esp?'bloqueado até a liberação médica':'só se o objetivo pedir');
+  else add('Força: '+(treina?'teste de até 10 RM (8 exercícios, 1RM estimado por Brzycki)':'iniciante, sem 1RM · familiarização e PSE'),!esp,esp?'bloqueado até a liberação médica':'');
+  add('VO2 em esteira/bicicleta com cinta cardíaca',!esp&&!online,online?'só presencial':esp?'bloqueado até a liberação médica':'só se o objetivo pedir');
   if(jovem)add('Maturação (menarca, estirão) e rotina (escola, telas)');
   if(menor)add('Termo do responsável');
   if(esp)add('<b>Liberação médica</b> antes dos testes de esforço e de força máxima');
@@ -374,12 +381,22 @@ async function base(){
   historico=(v.values||[]).slice(1).map(r=>{let d={};try{d=JSON.parse(r[33]||'{}')}catch(e){}return Object.assign(d,{submission:r[2],id:r[0],registrado:r[1],status:r[35]||'concluída'})});
   renderLista();if(atual)renderHistorico();
 }
-function renderHistorico(){const hs=historico.filter(h=>h.submission===C(atual,'Submission ID')&&h.status!=='em andamento');
+function renderHistorico(){const hs=historico.filter(h=>h.submission===C(atual,'Submission ID')&&h.status!=='em andamento').sort((x,y)=>String(x.data).localeCompare(String(y.data)));
   if(!hs.length){$('historico').innerHTML='<span class="muted">Primeira avaliação deste aluno no sistema.</span>';return}
-  const L=[['Data','data'],['Peso','peso'],['Estatura','estatura'],['IMC','imc',r1],['z IMC','z_imc',r2],['% gord. dobras','gordura',r1],['% gord. BIA','bia_gordura'],['Cintura','per_cintura'],['PA','pa'],['Preensão D/E','pre']];
-  const lin=h=>Object.assign({},h.campos||{},h.calc||{},{pa:h.calc&&h.calc.pas?Math.round(h.calc.pas)+'/'+Math.round(h.calc.pad):'',pre:h.calc&&h.calc.preD?r1(h.calc.preD)+'/'+r1(h.calc.preE):''});
-  $('historico').innerHTML='<b>Avaliações anteriores</b><table class="h"><tr>'+L.map(x=>`<th>${x[0]}</th>`).join('')+'</tr>'+
-    hs.map(h=>{const d=lin(h);return'<tr>'+L.map(([_,k,fm])=>{const v=fm?fm(num(d[k])):d[k];return`<td>${esc(v===''||v==null?'—':v)}</td>`}).join('')+'</tr>'}).join('')+'</table>'}
+  const L=[['Nº','n'],['Data','data'],['Peso','peso'],['Estatura','estatura'],['IMC','imc',r1],['z IMC','z_imc',r2],['% gord. dobras','gordura',r1],['% gord. BIA','bia_gordura'],['Cintura','per_cintura'],['PA','pa'],['Preensão D/E','pre']];
+  const lin=(h,i)=>Object.assign({},h.campos||{},h.calc||{},{n:i+1,data:String(h.data||'').split('-').reverse().join('/'),pa:h.calc&&h.calc.pas?Math.round(h.calc.pas)+'/'+Math.round(h.calc.pad):'',pre:h.calc&&h.calc.preD?r1(h.calc.preD)+'/'+r1(h.calc.preE):''});
+  let html='<b>Avaliações anteriores</b><table class="h"><tr>'+L.map(x=>`<th>${x[0]}</th>`).join('')+'</tr>'+
+    hs.map((h,i)=>{const d=lin(h,i);return'<tr>'+L.map(([_,k,fm])=>{const v=fm?fm(num(d[k])):d[k];return`<td>${esc(v===''||v==null?'—':v)}</td>`}).join('')+'</tr>'}).join('')+'</table>';
+  if(hs.length>=2){const G=[['Peso (kg)',h=>num(h.peso)],['% gordura (dobras)',h=>h.calc&&h.calc.gordura],['% gordura (BIA)',h=>num((h.campos||{}).bia_gordura)],['Cintura (cm)',h=>num((h.campos||{}).per_cintura)],['Preensão D (kgf)',h=>h.calc&&h.calc.preD]];
+    html+='<div class="graf">'+G.map(([t,fn])=>grafico(t,hs.map(fn))).filter(Boolean).join('')+'</div>'}
+  $('historico').innerHTML=html}
+function grafico(t,v){const pts=v.map((y,i)=>[i,y]).filter(p=>p[1]!=null&&!isNaN(p[1]));if(pts.length<2)return'';
+  const W=220,H=90,pl=8,pr=8,pt=22,pb=18,n=v.length,ys=pts.map(p=>p[1]),mn=Math.min(...ys),mx=Math.max(...ys),sp=(mx-mn)||1;
+  const X=i=>pl+(n===1?0:i*(W-pl-pr)/(n-1)),Y=y=>pt+(1-(y-mn)/sp)*(H-pt-pb);
+  const d=pts.map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' '),u=pts[pts.length-1],f=pts[0],dl=u[1]-f[1];
+  return `<figure><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="${pl}" y="13" class="gt">${esc(t)}</text>
+    <path d="${d}" fill="none" stroke="#3b82f6" stroke-width="2"/>${pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="#3b82f6"/>`).join('')}
+    <text x="${X(f[0])}" y="${H-4}" class="gv">${r1(f[1])}</text><text x="${X(u[0])}" y="${H-4}" class="gv" text-anchor="end">${r1(u[1])} (${dl>=0?'+':''}${r1(dl)})</text></svg></figure>`}
 
 // Grava (ou regrava) a linha desta avaliação na planilha. status: 'em andamento' ou 'concluída'.
 async function gravar(status){const a=atual;calcular();const f0=campos();
@@ -421,7 +438,7 @@ function resumoProntuario(a,f0){const c=calc,li=(l,v)=>v===''||v==null?'':`<li><
   const dob=Object.keys(f0).filter(k=>k.startsWith('dob_')&&f0[k]).map(k=>`${k.slice(4)} ${f0[k]}`).join('; ');
   return `<html><body><h1>ETHOS · Avaliação física · versão para o prontuário</h1>
 <p><b>${esc(C(a,'Nome completo'))}</b> · avaliação de ${esc(f0.data)} · ${esc(c.idade)} · ${esc(C(a,'Sexo'))}</p>
-<h2>Rota</h2><p>${esc(c.rota)}</p>
+<h2>Rota</h2><p>${esc(c.rota)} · perfil ${esc(c.perfil||'')}</p>
 <h2>Resultados</h2><ul>${li('Peso',f0.peso+' kg')}${li('Estatura',f0.estatura+' cm')}${li('IMC',r1(c.imc)+' kg/m² ('+c.estado+')')}
 ${c.z_imc!=null?li('Escore-z IMC/idade (OMS 2007)',r2(c.z_imc)):''}${c.z_estatura!=null?li('Escore-z estatura/idade (OMS 2007)',r2(c.z_estatura)):''}
 ${c.pas?li('PA média',Math.round(c.pas)+'/'+Math.round(c.pad)+' mmHg '+(c.classPA?'('+c.classPA+')':'(menor: classificar pela tabela pediátrica)')):''}${c.fc?li('FC de repouso',Math.round(c.fc)+' bpm'):''}
@@ -439,7 +456,7 @@ ${f0.bia_mme||f0.bia_mlg?`<p><b>Bioimpedância:</b> MLG ${esc(f0.bia_mlg)} kg; M
 ${li('Objetivo principal',C(a,'Objetivo principal'))}${li('Objetivo secundário',C(a,'Objetivo secundário'))}${li('Treina hoje',C(a,'Você treina hoje?'))}</ul>
 <h2>Flexibilidade e mobilidade</h2><ul>${li('Thomas D/E',[f0.thomasD,f0.thomasE].filter(Boolean).join(' / '))}${li('Ober D/E',[f0.oberD,f0.oberE].filter(Boolean).join(' / '))}${li('Trendelenburg D/E',[f0.trendD,f0.trendE].filter(Boolean).join(' / '))}${li('Elevação da perna estendida D/E',f0.slrD||f0.slrE?(f0.slrD||'?')+'° / '+(f0.slrE||'?')+'°':'')}${li('Observações',f0.flex_obs)}</ul>
 <h2>Postura</h2><ul>${li('Fotos padrão',f0.fotos)}${li('Adams',f0.adams)}${(c.postura||[]).map(x=>li('Achado',x)).join('')}${li('Observações',f0.post_obs)}</ul>
-${(c.forca||[]).length?`<h2>Força isométrica (célula de carga)</h2><ul>${c.forca.map(x=>li(x.teste,'elo '+(x.elo||'?')+' · D '+(x.d??'—')+' / E '+(x.e??'—')+' / bilateral '+(x.bi??'—')+' kg')).join('')}${li('Estado emocional / sono / alimentação',[f0.fo_emocional,f0.fo_sono,f0.fo_alim].filter(Boolean).join(' / '))}</ul>`:''}
+${(c.forca||[]).length?`<h2>Força (teste de até 10 RM, Brzycki)</h2><ul>${c.forca.map(x=>li(x.teste,x.kg+' kg × '+x.rep+' rep → 1RM estimado '+r1(x.rm)+' kg'+(x.eq?' ('+x.eq+')':''))).join('')}${li('Estado emocional / sono / alimentação',[f0.fo_emocional,f0.fo_sono,f0.fo_alim].filter(Boolean).join(' / '))}</ul>`:''}
 ${c.vo2?`<h2>VO2</h2><ul>${li('VO2 máx. estimado',r1(c.vo2)+' ml/kg/min (último estágio '+f0.vo2_vel+' km/h)')}${li('FC final',f0.vo2_fc)}${li('Interrupção',f0.vo2_motivo)}</ul>`:''}
 <h2>Anamnese</h2><ul>${li('Conferida com o aluno',f0.anamnese_ok||'não')}${li('Complementos',f0.anamnese_obs)}</ul>
 <h2>Meta e recomendações</h2><ul>${li('Meta principal',f0.meta)}${li('Meta mensurável',f0.meta_num)}${li('Reavaliação em',f0.reavaliacao)}${li('Encaminhamento',f0.encaminhamento)}${li('Recomendações',f0.recomendacoes)}</ul>
