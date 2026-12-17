@@ -445,32 +445,65 @@ $('btnSugestao').onclick=()=>sugerir(true);
 // ---------- Análises: evolução de todos os instrumentos ----------
 function modoAnalise(on){$('ficha').classList.toggle('modoAnalise',on);$('analises').classList.toggle('hide',!on);$('btnAnalises').textContent=on?'← Voltar à avaliação':'Análises';if(on)renderAnalises()}
 $('btnAnalises').onclick=()=>modoAnalise(!$('ficha').classList.contains('modoAnalise'));
-function renderAnalises(){const hs=avsAluno();if(hs.length<2){$('anaCorpo').innerHTML='<p class="muted">Os gráficos aparecem a partir da 2ª avaliação deste aluno. Hoje há '+hs.length+'.</p>'+tabelaAnalise(hs);return}
+function renderAnalises(){const hs=avsAluno();if(!hs.length){$('anaCorpo').innerHTML='<p class="muted">Este aluno ainda não tem avaliação salva.</p>';return}
   const c=k=>h=>{const v=(h.calc||{})[k];return v==null||v===''?null:+v},f=k=>h=>num((h.campos||{})[k]);
   const fo=k=>h=>{const x=((h.calc||{}).forca||[]).find(y=>y.k===k);return x?x.rm:null};
-  const G=[['Composição corporal',[['Peso (kg)',[f('peso')]],['IMC (kg/m²)',[c('imc')]],['% gordura (dobras)',[c('gordura')]],['Soma de dobras (mm)',[c('dobras_soma')]],['Massa gorda (kg)',[c('mg')]],['Massa magra (kg)',[c('mlg')]],['Massa muscular (kg)',[c('mm')]],['Cintura/estatura',[c('rce')]],['Cintura/quadril',[c('rcq')]]]],
-    ['Pressão arterial e FC',[['PA sistólica (mmHg)',[c('pas')]],['PA diastólica (mmHg)',[c('pad')]],['FC de repouso (bpm)',[c('fc')]]]],
-    ['Bioimpedância',[['% gordura',[f('bia_gordura')]],['Massa gorda (kg)',[f('bia_mg')]],['Massa livre de gordura (kg)',[f('bia_mlg')]],['Massa muscular esquelética (kg)',[f('bia_mme')]],['Água corporal (L)',[f('bia_act')]],['Ângulo de fase (°)',[f('bia_af')]],['Gordura visceral',[f('bia_visceral')]]]],
-    ['Perímetros (cm)',[...PER.filter(([k])=>!/[DE]$/.test(k)).map(([k,l])=>[l,[f('per_'+k)]]),...PER.filter(([k])=>/D$/.test(k)).map(([k,l])=>[l.replace(/ D$/,' D/E'),[f('per_'+k),f('per_'+k.slice(0,-1)+'E')]])]],
-    ['Preensão manual (kgf)',[['Maior valor D/E',[c('preD'),c('preE')]]]],
-    ['Flexibilidade',[['Elevação da perna estendida D/E (°)',[f('slrD'),f('slrE')]]]],
-    ['Força · 1RM estimado (kg)',[['Supino','supino'],['Puxada','puxada'],['Desenvolvimento de ombros','desenv'],['Cadeira extensora','ext'],['Cadeira flexora','flex'],['Elevação pélvica','elev'],['Agachamento no Smith','agach'],['Panturrilha em pé','pant']].map(([l,k])=>[l,[fo(k)]])],
-    ['Aptidão cardiorrespiratória',[['VO2 máx. estimado (ml/kg/min)',[c('vo2')]],['Velocidade final (km/h)',[f('vo2_vel')]]]]];
-  let html='';for(const [g,ms] of G){const gs=ms.map(([t,fs])=>grafico(t,fs.map(fn=>hs.map(fn)))).filter(Boolean);if(gs.length)html+=`<h3>${g}</h3><div class="graf">${gs.join('')}</div>`}
-  $('anaCorpo').innerHTML=(html||'<p class="muted">Ainda não há medidas repetidas em 2 avaliações.</p>')+tabelaAnalise(hs)}
+  const S=(n,fn)=>({n,v:hs.map(fn)}),L=(t,series,o)=>grafico(t,series,Object.assign({grande:true},o||{}));
+  const media=(a,b)=>h=>{const x=f(a)(h),y=f(b)(h);return x!=null&&y!=null?(x+y)/2:x!=null?x:y};
+  const PP=[['Tórax','torax'],['Cintura','cintura'],['Abdômen','abdomen'],['Quadril','quadril'],['Coxa D','coxaD'],['Coxa E','coxaE']];
+  let html='';
+  // destaques: composição corporal
+  html+='<h3>Composição corporal</h3><div class="graf">'+[
+    L('Peso (kg)',[S('Peso',f('peso'))]),L('IMC (kg/m²)',[S('IMC',c('imc'))]),
+    L('% de gordura · dobras × bioimpedância',[S('Dobras',c('gordura')),S('BIA',f('bia_gordura'))]),
+    L('Massa magra (kg) · dobras × bioimpedância',[S('Dobras',c('mlg')),S('BIA',f('bia_mlg'))]),
+    L('Massa gorda (kg) · dobras × bioimpedância',[S('Dobras',c('mg')),S('BIA',f('bia_mg'))]),
+    L('Massa muscular (kg) · De Rose × BIA (MME)',[S('De Rose',c('mm')),S('BIA',f('bia_mme'))])].filter(Boolean).join('')+'</div>';
+  // perimetria
+  html+='<h3>Perimetria (cm)</h3><div class="graf">'+[barras('Perímetros principais por avaliação',PP.map(x=>x[0]),hs.map((h,i)=>({n:'Nº '+(i+1)+' · '+dBR(h.data),v:PP.map(([_,k])=>f('per_'+k)(h))}))),
+    L('Evolução: tronco',[S('Tórax',f('per_torax')),S('Cintura',f('per_cintura')),S('Abdômen',f('per_abdomen')),S('Quadril',f('per_quadril'))]),
+    L('Evolução: coxa (quadríceps) D/E',[S('Coxa D',f('per_coxaD')),S('Coxa E',f('per_coxaE'))]),
+    L('Cintura/estatura e cintura/quadril',[S('Cint./estatura',c('rce')),S('Cint./quadril',c('rcq'))])].filter(Boolean).join('')+'</div>';
+  const G=[['Outros perímetros (cm)',[['Pescoço e ombro',[S('Pescoço',f('per_pescoco')),S('Ombro',f('per_ombro'))]],['Braço relaxado D/E',[S('D',f('per_bracoD')),S('E',f('per_bracoE'))]],['Braço contraído D/E',[S('D',f('per_bracoCD')),S('E',f('per_bracoCE'))]],['Antebraço D/E',[S('D',f('per_antebD')),S('E',f('per_antebE'))]],['Panturrilha D/E',[S('D',f('per_pantD')),S('E',f('per_pantE'))]]]],
+    ['Dobras e bioimpedância',[['Soma de dobras (mm)',[S('Soma',c('dobras_soma'))]],['Água corporal (L)',[S('Água',f('bia_act'))]],['Ângulo de fase (°)',[S('AF',f('bia_af'))]],['Gordura visceral (nível)',[S('Visceral',f('bia_visceral'))]]]],
+    ['Pressão arterial e FC',[['Pressão arterial (mmHg)',[S('Sistólica',c('pas')),S('Diastólica',c('pad'))]],['FC de repouso (bpm)',[S('FC',c('fc'))]]]],
+    ['Preensão e flexibilidade',[['Preensão manual D/E (kgf)',[S('D',c('preD')),S('E',c('preE'))]],['Elevação da perna estendida D/E (°)',[S('D',f('slrD')),S('E',f('slrE'))]]]],
+    ['Força · 1RM estimado (kg)',[['Membros superiores',[S('Supino',fo('supino')),S('Puxada',fo('puxada')),S('Desenv. ombros',fo('desenv'))]],['Membros inferiores',[S('Agachamento Smith',fo('agach')),S('Extensora',fo('ext')),S('Flexora',fo('flex')),S('Elev. pélvica',fo('elev')),S('Panturrilha',fo('pant'))]]]],
+    ['Aptidão cardiorrespiratória',[['VO2 máx. estimado (ml/kg/min)',[S('VO2',c('vo2'))]],['Velocidade final (km/h)',[S('km/h',f('vo2_vel'))]]]]];
+  for(const [g,ms] of G){const gs=ms.map(([t,ss])=>grafico(t,ss)).filter(Boolean);if(gs.length)html+=`<h3>${g}</h3><div class="graf">${gs.join('')}</div>`}
+  $('anaCorpo').innerHTML=html+tabelaAnalise(hs)}
 function tabelaAnalise(hs){if(!hs.length)return'';const fx=(h,k)=>{const x=(h.calc||{})[k];return x==null||x===''?'—':r1(+x)};
   const R=[['Data',h=>dBR(h.data)],['Situação',h=>h.status],['Tipo',h=>(h.campos||{}).perfil==='2'?'online':'presencial'],['Peso',h=>(h.campos||{}).peso||'—'],['IMC',h=>fx(h,'imc')],['% gordura dobras',h=>fx(h,'gordura')],['% gordura BIA',h=>(h.campos||{}).bia_gordura||'—'],
     ['PA',h=>h.calc&&h.calc.pas?Math.round(h.calc.pas)+'/'+Math.round(h.calc.pad):'—'],['FC repouso',h=>h.calc&&h.calc.fc?Math.round(h.calc.fc):'—'],['Preensão D/E',h=>h.calc&&h.calc.preD?r1(h.calc.preD)+'/'+r1(h.calc.preE):'—'],
     ['VO2 máx.',h=>fx(h,'vo2')],['Achados de postura',h=>((h.calc||{}).postura||[]).join('; ')||'—'],['Achados de flexibilidade',h=>((h.calc||{}).flex||[]).join('; ')||'—'],['Meta',h=>(h.campos||{}).meta_num||(h.campos||{}).meta||'—']];
   return '<h3>Tabela comparativa</h3><div style="overflow-x:auto"><table class="t"><tr><th></th>'+hs.map((h,i)=>`<th>Nº ${i+1}</th>`).join('')+'</tr>'+R.map(([l,fn])=>`<tr><td><b>${l}</b></td>${hs.map(h=>`<td>${esc(String(fn(h)))}</td>`).join('')}</tr>`).join('')+'</table></div>'}
-function grafico(t,series){if(!Array.isArray(series[0]))series=[series];const COR=['#3b82f6','#f59e0b'];
-  const S=series.map(v=>v.map((y,i)=>[i,y]).filter(p=>p[1]!=null&&!isNaN(p[1])));if(!S.some(p=>p.length>=2))return'';
-  const W=240,H=110,pl=10,pr=10,pt=22,pb=34,n=series[0].length,ys=S.flat().map(p=>p[1]),mn=Math.min(...ys),mx=Math.max(...ys),sp=(mx-mn)||1;
-  const X=i=>pl+(n===1?0:i*(W-pl-pr)/(n-1)),Y=y=>pt+(1-(y-mn)/sp)*(H-pt-pb);let g='';
-  S.forEach((pts,si)=>{if(!pts.length)return;const cor=COR[si];g+=`<path d="${pts.map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${cor}" stroke-width="2"/>`+pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${cor}"/>`).join('');
-    const f=pts[0],u=pts[pts.length-1],dl=u[1]-f[1],yy=H-18+si*13,lad=S.length>1?(si?'E ':'D '):'';
-    g+=`<text x="${pl}" y="${yy}" class="gv" fill="${cor}">${lad}${r1(f[1])} → ${r1(u[1])} (${dl>=0?'+':''}${r1(dl)})</text>`});
-  return `<figure><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="${pl}" y="13" class="gt">${esc(t)}</text>${g}</svg></figure>`}
+const CORES=['#3b82f6','#f59e0b','#22c55e','#ec4899','#a855f7','#14b8a6','#ef4444','#eab308'];
+// Gráfico de linhas: series = [{n:'nome',v:[valor por avaliação]}] (ou um vetor simples). Aparece com 1 ou mais medidas.
+function grafico(t,series,o){o=o||{};if(!series.length)return'';if(!series[0].v)series=Array.isArray(series[0])?series.map((v,i)=>({n:i?'E':'D',v})):[{n:'',v:series}];
+  const S=series.map((s,si)=>({n:s.n,cor:CORES[si%CORES.length],p:s.v.map((y,i)=>[i,y]).filter(p=>p[1]!=null&&!isNaN(p[1]))})).filter(s=>s.p.length);if(!S.length)return'';
+  const n=series[0].v.length,W=o.grande?340:260,lg=S.length>1||S[0].n?S.length:0,H=(o.grande?170:130)+lg*14,pl=34,pr=14,pt=24,pb=22+lg*14;
+  let ys=S.flatMap(s=>s.p.map(p=>p[1])),mn=Math.min(...ys),mx=Math.max(...ys);if(mx===mn){mn-=1;mx+=1}const pad=(mx-mn)*.12;mn-=pad;mx+=pad;
+  const X=i=>n===1?(pl+W-pr)/2:pl+i*(W-pl-pr)/(n-1),Y=y=>pt+(1-(y-mn)/(mx-mn))*(H-pt-pb);
+  let g=`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" class="ax"/>`;
+  for(const y of [mn+pad,(mn+mx)/2,mx-pad])g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(y)}" y2="${Y(y)}" class="gr"/><text x="${pl-4}" y="${Y(y)+3}" class="gv" text-anchor="end">${r1(y)}</text>`;
+  for(let i=0;i<n;i++)g+=`<text x="${X(i)}" y="${H-pb+13}" class="gv" text-anchor="middle">Nº ${i+1}</text>`;
+  S.forEach((s,si)=>{if(s.p.length>1)g+=`<path d="${s.p.map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${s.cor}" stroke-width="2.5"/>`;
+    g+=s.p.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="${s.cor}"><title>${esc(s.n)} Nº ${p[0]+1}: ${r1(p[1])}</title></circle>`).join('');
+    const u=s.p[s.p.length-1];const ini=u[0]===0;g+=`<text x="${X(u[0])+(ini?7:-2)}" y="${Y(u[1])-7}" class="gv" fill="${s.cor}" text-anchor="${ini?'start':'end'}">${r1(u[1])}</text>`;
+    if(lg){const f=s.p[0],dl=u[1]-f[1],yy=H-pb+28+si*14;g+=`<rect x="${pl}" y="${yy-8}" width="9" height="9" fill="${s.cor}"/><text x="${pl+13}" y="${yy}" class="gv">${esc(s.n)}: ${s.p.length>1?r1(f[1])+' → '+r1(u[1])+' ('+(dl>=0?'+':'')+r1(dl)+')':r1(u[1])+' (1 medida)'}</text>`}});
+  if(!lg){const f=S[0].p[0],u=S[0].p[S[0].p.length-1],dl=u[1]-f[1];t+=S[0].p.length>1?` · ${dl>=0?'+':''}${r1(dl)}`:' · 1 medida'}
+  return `<figure><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="8" y="15" class="gt">${esc(t)}</text>${g}</svg></figure>`}
+// Barras agrupadas: categorias no eixo x, uma barra por avaliação
+function barras(t,cats,grupos){grupos=grupos.filter(g=>g.v.some(x=>x!=null));if(!grupos.length)return'';
+  const W=Math.max(340,cats.length*grupos.length*16+120),H=200+grupos.length*14,pl=34,pr=10,pt=24,pb=34+grupos.length*14,vs=grupos.flatMap(g=>g.v).filter(x=>x!=null),mx=Math.max(...vs)*1.1;
+  const cw=(W-pl-pr)/cats.length,bw=Math.min(18,(cw-8)/grupos.length),Y=y=>pt+(1-y/mx)*(H-pt-pb);
+  let g=`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" class="ax"/>`;
+  for(const y of [mx/3,mx*2/3])g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(y)}" y2="${Y(y)}" class="gr"/><text x="${pl-4}" y="${Y(y)+3}" class="gv" text-anchor="end">${Math.round(y)}</text>`;
+  cats.forEach((cn,ci)=>{const x0=pl+ci*cw+(cw-bw*grupos.length)/2;g+=`<text x="${pl+ci*cw+cw/2}" y="${H-pb+13}" class="gv" text-anchor="middle">${esc(cn)}</text>`;
+    grupos.forEach((gr,gi)=>{const v=gr.v[ci];if(v==null)return;g+=`<rect x="${x0+gi*bw}" y="${Y(v)}" width="${bw-2}" height="${H-pb-Y(v)}" fill="${CORES[gi%CORES.length]}"><title>${esc(gr.n)} · ${esc(cn)}: ${r1(v)} cm</title></rect>`;
+      if(grupos.length<=3)g+=`<text x="${x0+gi*bw+(bw-2)/2}" y="${Y(v)-3}" class="gv" text-anchor="middle" style="font-size:9px">${Math.round(v)}</text>`})});
+  grupos.forEach((gr,gi)=>{const yy=H-pb+30+gi*14;g+=`<rect x="${pl}" y="${yy-8}" width="9" height="9" fill="${CORES[gi%CORES.length]}"/><text x="${pl+13}" y="${yy}" class="gv">${esc(gr.n)}</text>`});
+  return `<figure class="largo"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="8" y="15" class="gt">${esc(t)}</text>${g}</svg></figure>`}
 
 // Grava (ou regrava) a linha desta avaliação na planilha. status: 'em andamento' ou 'concluída'.
 async function gravar(status){const a=atual;calcular();const f0=campos();
