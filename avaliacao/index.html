@@ -27,7 +27,7 @@
   </section>
 
   <section id="ficha" class="hide">
-    <div class="topo"><button class="sec" id="voltar">← Voltar à lista</button><button class="sec" id="btnAnalises">Análises</button></div>
+    <div class="topo"><button class="sec" id="voltar">← Voltar à lista</button><button class="sec" id="btnAnalises">Análises</button><button class="sec" id="btnLaudo">Laudo</button></div>
     <div class="card" style="margin-top:12px">
       <h2 id="fNome"></h2>
       <div id="fAlertas" style="margin-top:10px"></div>
@@ -36,6 +36,11 @@
     </div>
 
     <div class="card hide" id="analises"><h2>Análises · evolução em todos os instrumentos</h2><p class="muted">Cada gráfico mostra as avaliações em ordem (Nº 1, 2, 3…), com legenda, valor inicial → atual e a diferença. Um instrumento medido em uma só avaliação já aparece como ponto. Passe o mouse sobre um ponto ou barra para ver o valor.</p><div id="anaCorpo"></div></div>
+    <div class="card hide" id="laudo"><h2>Laudo ao aluno · validar e exportar</h2>
+      <p class="muted">Os textos e as caixas marcadas vêm pré-preenchidos com os dados da avaliação. Confira, ajuste, salve e exporte o PDF. O que ficar desmarcado ou em branco não entra no laudo.</p>
+      <div id="laudoCorpo"></div>
+      <div class="acoes"><button type="button" class="sec" id="laudoRefazer">Refazer os textos com os dados atuais</button><button type="button" class="sec" id="laudoSalvar">Salvar laudo</button><button type="button" id="laudoPdf">Exportar PDF</button><span class="muted" id="laudoSt"></span></div>
+    </div>
     <nav id="abas"></nav>
 
     <div class="card aba" data-aba="ana" data-nome="1 · Anamnese">

@@ -78,8 +78,8 @@ $('gPer').innerHTML=PER.map(([k,l])=>`<div><label>${l}</label><input type="numbe
 const DOB_ADULTO=[['peitoral','Peitoral'],['axilar','Axilar média'],['triceps','Tríceps'],['subescapular','Subescapular'],['abdominal','Abdominal'],['suprailiaca','Supraíliaca'],['coxa','Coxa']];
 const DOB_JOVEM=[['triceps','Tríceps'],['panturrilha','Panturrilha medial']];
 
-function campos(){const o={};document.querySelectorAll('#ficha [data-k]').forEach(el=>{if(el.closest('.card.off'))return;o[el.dataset.k]=el.value});return o}
-function preencher(o){document.querySelectorAll('#ficha [data-k]').forEach(el=>{if(el.dataset.k in o)el.value=o[el.dataset.k]})}
+function campos(){const o={};document.querySelectorAll('#ficha [data-k]').forEach(el=>{if(el.closest('.card.off'))return;o[el.dataset.k]=el.type==='checkbox'?(el.checked?'1':''):el.value});return o}
+function preencher(o){document.querySelectorAll('#ficha [data-k]').forEach(el=>{if(el.dataset.k in o){if(el.type==='checkbox')el.checked=o[el.dataset.k]==='1';else el.value=o[el.dataset.k]}})}
 const chaveRasc=a=>'ethos-rascunho-'+C(a,'Submission ID');
 
 async function abrir(a){atual=a;$('lista').classList.add('hide');$('ficha').classList.remove('hide');window.scrollTo(0,0);
@@ -100,7 +100,7 @@ async function abrir(a){atual=a;$('lista').classList.add('hide');$('ficha').clas
   else carregarAv(null,'')}
 // Carrega uma avaliação (do histórico, do rascunho) ou começa uma nova (h=null)
 function carregarAv(h,msg){const a=atual,sub=C(a,'Submission ID');modoAnalise(false);
-  document.querySelectorAll('#ficha [data-k]').forEach(el=>{el.value='';el.classList.remove('bad','warn')});
+  document.querySelectorAll('#ficha [data-k]').forEach(el=>{if(el.type==='checkbox')el.checked=false;else el.value='';el.classList.remove('bad','warn')});
   $('dAval').value=new Date().toISOString().slice(0,10);$('perfil').value='1';
   $('cicloBox').classList.toggle('hide',!/^sim/i.test(C(a,'Você menstrua?')));
   $('stFim').textContent='';$('salvar').disabled=false;
@@ -443,8 +443,91 @@ function sugerir(forcar){const a=atual;calcular();const f0=campos(),c=calc,obj=(
   setv('recomendacoes',R.map(x=>'• '+x).join('\n'),forcar)}
 $('btnSugestao').onclick=()=>sugerir(true);
 // ---------- Análises: evolução de todos os instrumentos ----------
-function modoAnalise(on){$('ficha').classList.toggle('modoAnalise',on);$('analises').classList.toggle('hide',!on);$('btnAnalises').textContent=on?'← Voltar à avaliação':'Análises';if(on)renderAnalises()}
-$('btnAnalises').onclick=()=>modoAnalise(!$('ficha').classList.contains('modoAnalise'));
+let MODO='';
+function modo(m){if(MODO===m)m='';MODO=m;$('ficha').classList.toggle('modoAnalise',!!m);$('analises').classList.toggle('hide',m!=='analises');$('laudo').classList.toggle('hide',m!=='laudo');
+  $('btnAnalises').textContent=m==='analises'?'← Voltar à avaliação':'Análises';$('btnLaudo').textContent=m==='laudo'?'← Voltar à avaliação':'Laudo';
+  if(m==='analises')renderAnalises();if(m==='laudo')abrirLaudo()}
+function modoAnalise(on){if(!on){MODO='x';modo('')}else modo('analises')}
+$('btnAnalises').onclick=()=>modo('analises');$('btnLaudo').onclick=()=>modo('laudo');
+// ---------- Laudo ao aluno ----------
+const LO=[['ali','Alimentação',['Priorizar alimentos in natura e minimamente processados; reduzir ultraprocessados, açúcar e frituras','Incluir uma fonte de proteína em todas as refeições (carnes, ovos, leite e derivados, feijões)','Beber água ao longo do dia (referência prática: cerca de 35 ml por kg de peso)','Fazer as refeições com calma e em horários regulares','Reduzir o consumo de álcool','Buscar acompanhamento com nutricionista para o plano alimentar']],
+  ['rot','Rotina de vida',['Reduzir o tempo sentado: levantar e se movimentar a cada 30–60 minutos','Caminhar mais no dia a dia (meta de passos combinada com o professor)','Deixar os horários de treino fixos na agenda da semana','Reservar momentos para lazer e controle do estresse','Tomar luz natural pela manhã']],
+  ['son','Sono',['Dormir de 7 a 9 horas por noite (adolescentes: 8 a 10 horas)','Manter horários regulares para dormir e acordar, inclusive no fim de semana','Evitar telas (celular, TV) na última hora antes de dormir','Evitar café, chá preto e energéticos nas 6 horas antes de dormir','Deixar o quarto escuro, silencioso e com temperatura agradável']],
+  ['mus','Musculação e atividade física',['Manter a constância: treinar todas as sessões previstas no protocolo','Registrar cargas e repetições no aplicativo MFIT','Progredir as cargas aos poucos, respeitando a percepção de esforço combinada','Enviar o feedback semanal e vídeos de técnica quando solicitado','Completar 150 a 300 minutos de atividade aeróbia moderada por semana','Respeitar a dor: avisar o professor se houver dor durante ou após o treino']],
+  ['sau','Saúde e atendimento médico',['Procurar avaliação médica antes de aumentar a intensidade do treino','Fazer exames de rotina (check-up) uma vez por ano','Monitorar a pressão arterial e levar os registros ao médico','Procurar fisioterapeuta para avaliar a queixa identificada','Procurar nutricionista para o plano alimentar']]];
+$('laudoCorpo').innerHTML=`<h3>1. Resumo do que foi feito</h3><textarea data-k="laudo_resumo" rows="6"></textarea>
+<h3>2. O que identificamos</h3><textarea data-k="laudo_achados" rows="9"></textarea>
+<h3>3. Orientações</h3><div class="logr">${LO.map(([g,t,it])=>`<div class="lg"><b>${t}</b>${it.map((x,i)=>`<label class="ck"><input type="checkbox" data-k="lo_${g}_${i}"> ${esc(x)}</label>`).join('')}<textarea data-k="lo_${g}_txt" rows="2" placeholder="Outras orientações de ${t.toLowerCase()}"></textarea></div>`).join('')}</div>
+<h3>4. Mensagem final ao aluno</h3><textarea data-k="laudo_msg" rows="3"></textarea><input type="hidden" data-k="laudo_ini">`;
+function abrirLaudo(){if(!document.querySelector('[data-k="laudo_ini"]').value)preencherLaudo(false);$('laudoSt').textContent=''}
+function preencherLaudo(refazer){const a=atual;calcular();const f0=campos(),c=calc,set=(k,v)=>{const el=document.querySelector(`[data-k="${k}"]`);if(el.type==='checkbox')el.checked=!!v;else el.value=v};
+  if(!f0.recomendacoes)sugerir(false);const f=campos();
+  // 1. o que foi feito
+  const feito=[];if(f.anamnese_ok)feito.push('conferência da anamnese e do PAR-Q+');if(num(f.peso))feito.push('massa corporal e estatura');if(c.pas)feito.push('pressão arterial e frequência cardíaca de repouso');
+  if(f.bia_gordura)feito.push('bioimpedância');if(f.per_cintura)feito.push('perímetros corporais');if(c.gordura!=null)feito.push('dobras cutâneas ('+c.equacao+')');if(c.preD)feito.push('força de preensão manual');
+  if((c.flex||[]).length||f.thomasD)feito.push('testes de flexibilidade e mobilidade');if(f.fotos||(c.postura||[]).length)feito.push('avaliação postural');if((c.forca||[]).length)feito.push('teste de força de até 10 repetições máximas');if(c.vo2)feito.push('teste de VO2 em esteira com cinta cardíaca');
+  set('laudo_resumo',`Avaliação física ${f.perfil==='2'?'online, com dados enviados pelo aluno':'presencial'} realizada em ${dBR(f.data)}${c.idade?', aos '+c.idade.replace('a',' anos e ').replace('m',' meses'):''}. Objetivo principal: ${(f.meta||C(a,'Objetivo principal')||'—').toLowerCase()}.\nProtocolos aplicados: ${feito.join('; ')||'—'}.`);
+  // 2. achados
+  const ant=avsAluno().filter(h=>h.id!==idAv&&h.status==='concluída'&&String(h.data)<String(f.data)).slice(-1)[0],ac=ant&&ant.calc||{},af=ant&&ant.campos||{},dif=(x,y,u)=>x!=null&&y!=null?` (${x-y>=0?'+':''}${r1(x-y)}${u?' '+u:''} desde ${dBR(ant.data)})`:'';
+  const A=[];if(c.imc)A.push(`IMC de ${r1(c.imc)} kg/m², classificado como ${String(c.estado).toLowerCase()}${dif(c.imc,ac.imc,'')}.`);
+  if(c.gordura!=null)A.push(`Percentual de gordura de ${r1(c.gordura)}% pelas dobras${c.mlg?`, com ${r1(c.mlg)} kg de massa magra e ${r1(c.mg)} kg de massa gorda`:''}${dif(c.gordura,ac.gordura,'pontos')}.`);
+  if(f.bia_gordura)A.push(`Bioimpedância: ${f.bia_gordura}% de gordura${f.bia_mme?`, ${f.bia_mme} kg de massa muscular esquelética`:''}.`);
+  if(num(f.per_cintura))A.push(`Cintura de ${f.per_cintura} cm${c.rce?`; relação cintura/estatura de ${r2(c.rce)} (${c.rce<0.5?'dentro':'acima'} do valor de referência de 0,50)`:''}${dif(num(f.per_cintura),num(af.per_cintura),'cm')}.`);
+  if(c.classPA)A.push(`Pressão arterial de ${Math.round(c.pas)}/${Math.round(c.pad)} mmHg (${c.classPA.toLowerCase()})${c.fc?` e frequência cardíaca de repouso de ${Math.round(c.fc)} bpm`:''}.`);
+  const as=(c.alertas||[]).filter(x=>/D\/E|assimetr|mais forte/i.test(x));if(as.length)A.push(`Diferenças entre os lados direito e esquerdo: ${[...new Set(as.map(x=>x.split(':')[0]))].join(', ').toLowerCase()}.`);
+  if((c.flex||[]).length)A.push(`Flexibilidade e mobilidade: ${c.flex.join('; ')}.`);
+  if((c.postura||[]).length)A.push(`Postura: ${c.postura.join('; ')}.`);
+  if((c.forca||[]).length)A.push(`Força (1RM estimado): ${c.forca.map(x=>x.teste+' '+Math.round(x.rm)+' kg').join('; ')}.`);
+  if(c.vo2)A.push(`Capacidade aeróbia: VO2 máximo estimado de ${r1(c.vo2)} ml/kg/min.`);
+  if(!A.length)A.push('—');set('laudo_achados',A.map(x=>'• '+x).join('\n'));
+  // 3. orientações: marcações iniciais
+  if(refazer!=='textos'){const enc=f.encaminhamento||'',ruim=/ruim|regular/i.test(f.fo_sono||''),emag=/emagre|gordura/i.test(f.meta||'');
+    const on={ali:[0,1,2,...(emag?[4]:[]),...(enc==='Nutricionista'?[5]:[])],rot:[0,1,2],son:ruim?[0,1,2,3,4]:[0,1],mus:[0,1,2,3,4,5],sau:[...(enc==='Médico'?[0]:[]),1,...(/^HA|PRÉ/.test(c.classPA||'')?[2]:[]),...(enc==='Fisioterapeuta'?[3]:[]),...(enc==='Nutricionista'?[4]:[])]};
+    for(const [g,,it] of LO)it.forEach((_,i)=>set(`lo_${g}_${i}`,on[g].includes(i)))}
+  if(!f.laudo_msg||refazer)set('laudo_msg',`Parabéns por dar este passo! Os resultados de hoje são o nosso ponto de partida. Siga o protocolo e as orientações acima, e na reavaliação${f.reavaliacao?' em '+dBR(f.reavaliacao):''} vamos medir juntos a sua evolução.`);
+  set('laudo_ini','1');document.querySelector('[data-k="laudo_ini"]').dispatchEvent(new Event('input',{bubbles:true}))}
+$('laudoRefazer').onclick=()=>{if(confirm('Refazer o resumo e os achados com os dados atuais? As caixas marcadas são mantidas.'))preencherLaudo('textos')};
+$('laudoSalvar').onclick=async()=>{$('laudoSt').textContent='Salvando…';try{const sit=await gravar('em andamento');$('laudoSt').textContent='Laudo salvo no Drive às '+new Date().toTimeString().slice(0,5)+' ('+sit+').'}catch(e){$('laudoSt').textContent='Erro ao salvar: '+e.message}};
+$('laudoPdf').onclick=()=>{const w=window.open('','_blank');if(!w){alert('O navegador bloqueou a janela do laudo. Permita pop-ups para ethosc.com.br.');return}w.document.write(htmlLaudo());w.document.close();w.focus();setTimeout(()=>w.print(),600)};
+function htmlLaudo(){const a=atual;calcular();const f=campos(),c=calc,nome=C(a,'Nome completo'),br=t=>esc(t).replace(/\n/g,'<br>');
+  const ant=avsAluno().filter(h=>h.id!==idAv&&h.status==='concluída'&&String(h.data)<String(f.data)).slice(-1)[0],ac=ant&&ant.calc||{},af=ant&&ant.campos||{};
+  const R=[],row=(m,v,ref,an)=>{if(v!==''&&v!=null)R.push(`<tr><td>${m}</td><td><b>${v}</b></td><td>${ref||''}</td>${ant?`<td>${an==null||an===''?'—':an}</td>`:''}</tr>`)};
+  row('Massa corporal',f.peso&&f.peso+' kg','',af.peso&&af.peso+' kg');row('Estatura',f.estatura&&f.estatura+' cm','',af.estatura&&af.estatura+' cm');
+  row('IMC',c.imc&&r1(c.imc)+' kg/m²',esc(String(c.estado||'').toLowerCase()),ac.imc&&r1(ac.imc));
+  row('% de gordura (dobras)',c.gordura!=null&&r1(c.gordura)+'%',esc(c.equacao||''),ac.gordura!=null?r1(ac.gordura)+'%':'');
+  row('Massa magra',c.mlg&&r1(c.mlg)+' kg','',ac.mlg&&r1(ac.mlg)+' kg');row('Massa gorda',c.mg&&r1(c.mg)+' kg','',ac.mg&&r1(ac.mg)+' kg');
+  row('% de gordura (bioimpedância)',f.bia_gordura&&f.bia_gordura+'%','',af.bia_gordura&&af.bia_gordura+'%');row('Massa muscular esquelética (BIA)',f.bia_mme&&f.bia_mme+' kg','',af.bia_mme&&af.bia_mme+' kg');
+  for(const [k,l] of [['torax','Tórax'],['cintura','Cintura'],['abdomen','Abdômen'],['quadril','Quadril'],['coxaD','Coxa D'],['coxaE','Coxa E'],['bracoD','Braço D'],['bracoE','Braço E']])row(l,f['per_'+k]&&f['per_'+k]+' cm','',af['per_'+k]&&af['per_'+k]+' cm');
+  row('Cintura/estatura',c.rce&&r2(c.rce),'referência: abaixo de 0,50',ac.rce&&r2(ac.rce));
+  row('Pressão arterial',c.pas&&Math.round(c.pas)+'/'+Math.round(c.pad)+' mmHg',esc(String(c.classPA||'').toLowerCase()),ac.pas&&Math.round(ac.pas)+'/'+Math.round(ac.pad));
+  row('FC de repouso',c.fc&&Math.round(c.fc)+' bpm','',ac.fc&&Math.round(ac.fc));row('Preensão manual D/E',c.preD&&r1(c.preD)+' / '+r1(c.preE)+' kgf','',ac.preD&&r1(ac.preD)+' / '+r1(ac.preE));
+  for(const x of c.forca||[]){const y=(ac.forca||[]).find(z=>z.k===x.k);row('1RM estimado · '+esc(x.teste),Math.round(x.rm)+' kg','',y&&Math.round(y.rm)+' kg')}
+  row('VO2 máximo estimado',c.vo2&&r1(c.vo2)+' ml/kg/min','',ac.vo2&&r1(ac.vo2));
+  const ori=LO.map(([g,t,it])=>{const l=it.filter((_,i)=>f[`lo_${g}_${i}`]==='1');if(f[`lo_${g}_txt`])l.push(...f[`lo_${g}_txt`].split('\n').filter(Boolean));return l.length?`<div class="og"><h4>${t}</h4><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}).join('');
+  const rec=(f.recomendacoes||'').split('\n').filter(x=>!/^\W*Completar na próxima avaliação/.test(x)).join('\n').trim(); // pendências são internas
+  const logo=location.origin+'/logo.png';
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Laudo ${esc(nome)} ${esc(f.data)}</title><style>
+@page{size:A4;margin:16mm 15mm}body{font:10.5pt/1.45 "Open Sans",Arial,sans-serif;color:#1f2937;margin:0}
+.cab{display:flex;align-items:center;gap:14px;border-bottom:3px solid #1d3a8a;padding-bottom:10px}.cab img{height:58px}.cab h1{font-size:15pt;margin:0;color:#0b1e4a;letter-spacing:.5px}.cab p{margin:2px 0 0;color:#475569}
+.id{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;background:#f1f5f9;border-radius:6px;padding:8px 12px;margin:12px 0}.id b{color:#0b1e4a}
+h2{font-size:12pt;color:#1d3a8a;border-bottom:1px solid #cbd5e1;padding-bottom:3px;margin:16px 0 6px;break-after:avoid}h4{margin:6px 0 2px;color:#0b1e4a}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}th{background:#1d3a8a;color:#fff;text-align:left;padding:4px 6px}td{padding:3px 6px;border-bottom:1px solid #e2e8f0}tr{break-inside:avoid}
+ul{margin:2px 0 4px 18px;padding:0}.og{break-inside:avoid}.cols{columns:2;column-gap:22px}.meta{background:#eef2ff;border-left:4px solid #1d3a8a;padding:6px 10px}
+.ass{margin-top:34px;text-align:center}.ass .l{border-top:1px solid #334155;width:260px;margin:0 auto 3px}.rod{margin-top:16px;font-size:8.5pt;color:#64748b;border-top:1px solid #e2e8f0;padding-top:6px}
+</style></head><body>
+<div class="cab"><img src="${logo}" alt="ETHOS"><div><h1>ETHOS CONSULTORIA · LAUDO DE AVALIAÇÃO FÍSICA</h1><p>Treino guiado por avaliação e evidência</p></div></div>
+<div class="id"><span><b>Aluno(a):</b> ${esc(nome)}</span><span><b>Data da avaliação:</b> ${dBR(f.data)}</span><span><b>Idade:</b> ${esc(String(c.idade||'').replace('a',' anos e ').replace('m',' meses'))}</span><span><b>Sexo:</b> ${esc(C(a,'Sexo'))}</span>
+<span><b>Tipo:</b> ${f.perfil==='2'?'avaliação online':'avaliação presencial'}</span><span><b>Avaliador:</b> Klisma Sousa · CREF 002857-G/TO</span></div>
+<h2>1. Resumo da avaliação</h2><p>${br(f.laudo_resumo)}</p>
+${R.length?`<h2>2. Seus resultados</h2><table><tr><th>Medida</th><th>Hoje</th><th>Referência / classificação</th>${ant?`<th>Avaliação de ${dBR(ant.data)}</th>`:''}</tr>${R.join('')}</table>`:''}
+<h2>3. O que identificamos</h2><p>${br(f.laudo_achados)}</p>
+<h2>4. Sua meta</h2><div class="meta"><b>${esc(f.meta||'')}</b>${f.meta_num?'<br>Meta mensurável: '+esc(f.meta_num):''}${f.reavaliacao?'<br>Próxima reavaliação: '+dBR(f.reavaliacao):''}</div>
+${rec?`<h2>5. Recomendações do treino</h2><p>${br(rec)}</p>`:''}
+${ori?`<h2>${rec?6:5}. Orientações para o dia a dia</h2><div class="cols">${ori}</div>`:''}
+${f.laudo_msg?`<p style="margin-top:14px"><i>${br(f.laudo_msg)}</i></p>`:''}
+<div class="ass"><div class="l"></div>Klisma Sousa · Personal ETHOS<br>CREF 002857-G/TO</div>
+<div class="rod">Este laudo resume uma avaliação física e não substitui consulta médica ou nutricional. Valores estimados por equações têm margem de erro e são usados para acompanhar a sua evolução, sempre com o mesmo protocolo. ETHOS Consultoria · ethosc.com.br · WhatsApp (63) 9951-3263</div>
+</body></html>`}
 function renderAnalises(){const hs=avsAluno();if(!hs.length){$('anaCorpo').innerHTML='<p class="muted">Este aluno ainda não tem avaliação salva.</p>';return}
   const c=k=>h=>{const v=(h.calc||{})[k];return v==null||v===''?null:+v},f=k=>h=>num((h.campos||{})[k]);
   const fo=k=>h=>{const x=((h.calc||{}).forca||[]).find(y=>y.k===k);return x?x.rm:null};
